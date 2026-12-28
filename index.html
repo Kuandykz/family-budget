@@ -4,165 +4,265 @@
 <meta name="robots" content="noindex">
 <title>Семейный бюджет</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#f3f6f6;--card:#fff;--ink:#10282c;--mut:#55696d;--line:#dbe5e6;--red:#c8321c;--green:#1a7a3c;--act:#007280;--on:#fff;--disc:#e4eeef}
-:root.dark{--bg:#0a1518;--card:#14262a;--ink:#edf5f5;--mut:#a3b8bb;--line:#294045;--red:#ff8f7a;--green:#7ad694;--act:#5fd0dc;--on:#06252a;--disc:#21393e}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Golos Text",system-ui,sans-serif;padding-bottom:calc(150px + env(safe-area-inset-bottom));font-variant-numeric:tabular-nums}
-button,input{font:inherit;color:inherit}button{cursor:pointer}
-.in{max-width:680px;margin:auto;padding-inline:14px}
-.mon{display:flex;align-items:center;justify-content:space-between;padding-top:6px}
-.mon b{font-weight:600;font-size:18px}.mon b::first-letter{text-transform:uppercase}
-.mon button{width:48px;height:48px;border:0;background:transparent;color:var(--act);font-size:28px;line-height:1}
-.seg{display:flex;gap:4px;background:var(--disc);border-radius:12px;padding:4px;margin:4px 0 8px}
-.seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;font-weight:600;font-size:15px}
-.seg button[aria-pressed=true]{background:var(--card)}
-h2{font-size:20px;line-height:1.2;margin:0}
-.h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:22px 4px 8px}.h b{font-size:19px;white-space:nowrap}
-.card{background:var(--card);border-radius:16px;padding:14px}
-.big{font-size:clamp(34px,10.5vw,50px);font-weight:700;line-height:1.1;margin:2px 0}
-.g{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 4px;padding:14px 6px}
-.t{border:0;background:transparent;padding:0;text-align:center;display:block;width:100%}
-.t span{display:block}
-.t .n{font-size:13px;line-height:1.2;color:var(--mut);height:2.4em;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}
-.t .s{font-size:14px;font-weight:600;white-space:nowrap;letter-spacing:-.02em}.t .q{font-size:12px;color:var(--mut);white-space:nowrap}
-.ring{width:58px;height:58px;border-radius:50%;margin:6px auto 5px;display:grid!important;place-items:center;background:conic-gradient(var(--c) var(--p),var(--disc) 0)}
-.ring i{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-style:normal;font-size:25px;line-height:1}
-.dim .s{color:var(--mut)}
-.r{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.r>:last-child{flex:none;text-align:right}.r>:first-child{overflow-wrap:anywhere}
-small,.m{color:var(--mut);font-size:14px}.m{margin:6px 4px}.red{color:var(--red)!important}.green{color:var(--green)}
-.li{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.li:first-child{border-top:0}.li>div{flex:1}.li>i{font-style:normal;font-size:23px;width:30px;text-align:center;flex:none}
-.li b{font-weight:600}
-.b{height:8px;border-radius:4px;background:var(--disc);overflow:hidden;margin:6px 0 4px}.b i{display:block;height:100%;background:var(--act)}.b i.o{background:var(--red)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.two b{display:block;font-size:18px}
-.q0{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:8px 14px;font-size:16px;margin-top:4px}
-.dot{width:12px;height:12px;border-radius:4px;flex:none}
-.msg{padding:48px 8px;text-align:center}
-.act{border:0;border-radius:12px;background:var(--act);color:var(--on);font-weight:600;min-height:48px;padding:8px 22px}
-#add{position:fixed;left:14px;right:14px;max-width:652px;margin:auto;bottom:calc(72px + env(safe-area-inset-bottom))}
-nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav div{display:flex;max-width:680px;margin:auto}
-nav button{flex:1;min-height:58px;border:0;border-top:3px solid transparent;background:transparent;color:var(--mut);font-weight:600;font-size:14px}
-nav button[aria-current]{color:var(--act);border-color:var(--act)}
-:focus-visible{outline:3px solid var(--act);outline-offset:-3px}
-[hidden]{display:none!important}
+/* Иконки: Lucide, лицензия ISC */
+:root{--bg:#f2f2f7;--card:#fff;--card2:#f2f2f7;--ink:#000;--mut:#66666e;--line:#3c3c4326;--fill:#7676801f;--seg:#fff;--blue:#0066d6;--green:#1b7f37;--red:#d70015;--track:#e5e5ea;--glass:#f9f9fbd9;--dim:#0006;--safe:max(env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px))}
+:root.dark{--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--ink:#fff;--mut:#a1a1a8;--line:#54545899;--fill:#7676803d;--seg:#636366;--blue:#409cff;--green:#30d158;--red:#ff6961;--track:#39393d;--glass:#1c1c1ed9;--dim:#0009}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,Roboto,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;padding-bottom:calc(92px + var(--safe))}
+body.lock{overflow:hidden}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
+.n{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,Roboto,sans-serif;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.wrap{max-width:640px;margin:auto;padding-inline:16px}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 4px 10px}
+h1{font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.022em;margin:0}h1 small{color:var(--mut);font-weight:600;font-size:17px;letter-spacing:0;margin-left:2px}
+.nav2{display:flex;gap:8px}.ib{width:44px;height:44px;border-radius:50%;background:var(--fill);color:var(--blue);display:grid;place-items:center;flex:none}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;margin-bottom:16px}
+.seg button{flex:1;min-height:40px;border-radius:8px;font-size:15px;font-weight:500;text-align:center}
+.seg button[aria-pressed=true]{background:var(--seg);font-weight:600;box-shadow:0 1px 4px #0000001f}
+.card{background:var(--card);border-radius:20px;overflow:hidden}.pad{padding:18px}
+h2{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.018em;margin:0}
+.h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:28px 4px 10px}.h .n{font-size:17px;color:var(--mut)}
+.mut{color:var(--mut)}.f{font-size:15px;color:var(--mut)}.note{font-size:13px;color:var(--mut);margin:8px 16px 0}
+.red{color:var(--red)}.green{color:var(--green)}
+.hero{font-size:clamp(40px,12.6vw,56px);line-height:1.05;font-weight:700;letter-spacing:-.03em;margin:4px 0 16px}.hero span{font-size:.62em;font-weight:600}
+.bar{height:10px;border-radius:5px;background:var(--track);position:relative}.bar i{display:block;height:100%;border-radius:5px;background:var(--c,var(--blue));min-width:0}
+.bar b{position:absolute;top:-4px;width:3px;height:18px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--card);transform:translateX(-50%)}
+.thin{height:5px;margin-top:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.st{display:block;width:100%;padding:14px 16px}.st .n{font-size:20px;display:block;margin-top:3px;letter-spacing:-.02em}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:block;width:100%;background:var(--card);border-radius:18px;padding:12px 14px 14px;transition:transform .12s}
+.tile:active,.st:active{transform:scale(.97)}
+.tile .top{display:flex;align-items:center;gap:9px}.tile .nm{font-size:15px;line-height:1.15;font-weight:500;overflow-wrap:anywhere;hyphens:auto}
+.tile .n{font-size:20px;display:block;margin-top:10px;letter-spacing:-.02em}.tile .q{font-size:13px;color:var(--mut);display:block;margin-top:1px}
+.ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--c);flex:none}.ic svg{width:19px;height:19px}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:0 16px;min-height:60px;text-align:left}
+.row>.x{flex:1;display:flex;align-items:center;gap:12px;align-self:stretch;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child>.x{border-top:0}.row .l{flex:1}.row .l b{font-weight:500;display:block;overflow-wrap:anywhere}.row .l small,.row .v small{font-size:14px;color:var(--mut);display:block;margin-top:1px;font-family:-apple-system,system-ui,sans-serif;font-weight:400}
+.row .v{text-align:right;flex:none}
+button.row:active{background:var(--fill)}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}details[open] .chev{transform:rotate(180deg)}.chev{color:var(--mut);transition:transform .2s}.chev svg{width:18px;height:18px}
+.srch{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:12px;padding:0 12px;color:var(--mut)}.srch input{flex:1;border:0;background:none;outline:0;min-height:44px;color:var(--ink)}.srch svg{width:18px;height:18px}
+input::placeholder{color:var(--mut);opacity:1}
+.dh{display:flex;justify-content:space-between;font-size:15px;color:var(--mut);font-weight:600;margin:22px 16px 8px}
+.empty{text-align:center;padding:40px 24px;color:var(--mut)}.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.btn{display:block;width:100%;min-height:52px;border-radius:14px;background:var(--blue);color:#fff;font-weight:600;text-align:center}.dark .btn{background:#0a70e0}.btn:disabled{opacity:.4}
+.btn.ghost{background:var(--fill);color:var(--red)}
+.tabs{position:fixed;inset:auto 0 0;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe));z-index:5}
+.tabs>div{max-width:640px;margin:auto;display:flex;align-items:center}
+.tabs button{flex:1;min-height:50px;display:grid;place-items:center;align-content:center;gap:3px;font-size:12px;font-weight:500;color:var(--mut)}.tabs svg{width:25px;height:25px}
+.tabs button[aria-current]{color:var(--blue)}
+.tabs .add{flex:none;width:56px;height:56px;border-radius:50%;background:var(--blue);color:#fff;margin:0 8px}.dark .tabs .add{background:#0a70e0}.tabs .add svg{width:28px;height:28px}
+#dim{position:fixed;inset:0;background:var(--dim);opacity:0;transition:opacity .25s;z-index:10}
+#sheet{position:fixed;inset:auto 0 0;max-width:640px;margin:auto;max-height:92%;background:var(--bg);border-radius:24px 24px 0 0;transform:translateY(100%);transition:transform .32s cubic-bezier(.32,.72,0,1);z-index:11;display:flex;flex-direction:column;outline:0}
+.dark #sheet{background:#111113}
+.open #dim{opacity:1}.open #sheet{transform:none}
+.grab{flex:none;padding:8px 16px 6px;touch-action:none}.grab::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--mut);opacity:.5;margin:0 auto 8px}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:12px}.sh h2{display:flex;align-items:center;gap:10px}
+.sb{overflow-y:auto;overscroll-behavior:contain;padding:8px 16px calc(20px + var(--safe))}
+.ft{position:sticky;bottom:calc(-20px - var(--safe));margin:14px -16px calc(-20px - var(--safe));padding:4px 16px calc(12px + var(--safe));background:var(--bg)}.dark .ft{background:#111113}.ft .err{margin:4px 0 8px;min-height:0}
+.more{display:block;width:100%;min-height:44px;text-align:center;color:var(--blue);font-size:15px;font-weight:500;grid-column:1/-1}
+.amt{display:flex;align-items:baseline;justify-content:center;gap:8px;padding:10px 0 14px}.amt input{width:100%;border:0;background:none;outline:0;text-align:center;font-size:52px;font-weight:700;letter-spacing:-.03em}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 4px;padding:10px 6px}
+.pick button:not(.more){display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px;border-radius:14px;font-size:12px;line-height:1.15;text-align:center;overflow-wrap:anywhere;hyphens:auto}.pick .ic{width:44px;height:44px}.pick .ic svg{width:23px;height:23px}
+.pick button[aria-pressed=true]{background:var(--fill);font-weight:600;box-shadow:inset 0 0 0 2px var(--blue)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0;scrollbar-width:none}.chips button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);font-size:15px;font-weight:500}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.inp{width:100%;min-height:50px;border:0;border-radius:14px;background:var(--card);padding:0 16px;outline-offset:-2px}
+.lab{font-size:15px;color:var(--mut);margin:18px 4px 8px}
+.err{color:var(--red);font-size:15px;text-align:center;min-height:20px;margin:10px 0}
+.tr{display:flex;align-items:flex-end;gap:6px;height:150px}.tr>div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;font-size:13px;color:var(--mut)}.tr span{display:flex;align-items:flex-end;gap:3px;flex:1;width:100%;justify-content:center}.tr i{width:38%;max-width:18px;border-radius:5px 5px 2px 2px;min-height:2px}
+.key{display:flex;gap:16px;font-size:14px;color:var(--mut);margin-top:14px}.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.sk{background:var(--card);border-radius:20px;margin-bottom:12px;animation:p 1.2s infinite alternate}@keyframes p{to{opacity:.5}}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
-<div class="in">
-<div class="mon"><button id="prev" aria-label="Предыдущий месяц">‹</button><b id="mon"></b><button id="next" aria-label="Следующий месяц">›</button></div>
+<div class="wrap" id="page"><header><h1 id="mon"></h1><div class="nav2"><button class="ib" id="prev" aria-label="Предыдущий месяц"></button><button class="ib" id="next" aria-label="Следующий месяц"></button></div></header>
 <div id="seg"></div><main id="main"></main></div>
-<button class="act" id="add" hidden>Записать трату в боте</button>
-<nav><div id="nav"></div></nav>
+<nav class="tabs" id="tabs"><div id="nav"></div></nav>
+<div id="layer" hidden><div id="dim"></div><div id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab" id="grab"><div class="sh" id="sh"></div></div><div class="sb" id="sb"></div></div></div>
 <script>
+const IC = {"rent": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "credit": "<path d=\"M10 18v-7\" /> <path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\" /> <path d=\"M14 18v-7\" /> <path d=\"M18 18v-7\" /> <path d=\"M3 22h18\" /> <path d=\"M6 18v-7\" />", "swim": "<path d=\"M2 12q2.5 2 5 0t5 0 5 0 5 0\" /> <path d=\"M2 19q2.5 2 5 0t5 0 5 0 5 0\" /> <path d=\"M2 5q2.5 2 5 0t5 0 5 0 5 0\" />", "bills": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" />", "food": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /> <path d=\"M7 2v20\" /> <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7\" />", "groceries": "<path d=\"m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18\" /> <path d=\"M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25\" /> <circle cx=\"18\" cy=\"20\" r=\"2\" /> <circle cx=\"8\" cy=\"20\" r=\"2\" />", "near": "<path d=\"M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5\" /> <path d=\"M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244\" /> <path d=\"M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05\" />", "delivery": "<path d=\"M12 17.5v-2.672a2 2 0 0 0-.586-1.414l-2.006-2.006a.5.5 0 0 1 .053-.754l3.116-2.337a.5.5 0 0 1 .716.123l1.113 1.67a2 2 0 0 0 1.664.89H17\" /> <circle cx=\"16\" cy=\"5\" r=\"1\" fill=\"currentColor\" /> <circle cx=\"18.5\" cy=\"17.5\" r=\"3.5\" /> <circle cx=\"5.5\" cy=\"17.5\" r=\"3.5\" />", "cafe": "<path d=\"M10 2v2\" /> <path d=\"M14 2v2\" /> <path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\" /> <path d=\"M6 2v2\" />", "kids": "<path d=\"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5\" /> <path d=\"M15 12h.01\" /> <path d=\"M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1\" /> <path d=\"M9 12h.01\" />", "own_k": "<circle cx=\"12\" cy=\"8\" r=\"5\" /> <path d=\"M20 21a8 8 0 0 0-16 0\" />", "own_n": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" /> <path d=\"M20 2v4\" /> <path d=\"M22 4h-4\" /> <circle cx=\"4\" cy=\"20\" r=\"2\" />", "health": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" /> <path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" />", "taxi": "<path d=\"M10 2h4\" /> <path d=\"m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8\" /> <path d=\"M7 14h.01\" /> <path d=\"M17 14h.01\" /> <rect width=\"18\" height=\"8\" x=\"3\" y=\"10\" rx=\"2\" /> <path d=\"M5 18v2\" /> <path d=\"M19 18v2\" />", "gifts": "<path d=\"M12 7v14\" /> <path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\" /> <path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\" /> <rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\" />", "home": "<path d=\"M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3\" /> <path d=\"M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z\" /> <path d=\"M4 18v2\" /> <path d=\"M20 18v2\" /> <path d=\"M12 4v9\" />", "wear": "<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23\" />", "misc": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />", "subs": "<path d=\"m17 2-5 5-5-5\" /> <rect width=\"20\" height=\"15\" x=\"2\" y=\"7\" rx=\"2\" />", "big": "<path d=\"M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z\" /> <path d=\"M20.054 15.987H3.946\" />", "repair": "<path d=\"m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9\" /> <path d=\"m18 15 4-4\" /> <path d=\"m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5\" />", "education": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\" /> <path d=\"M22 10v6\" /> <path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\" />", "salary": "<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M6 12h.01M18 12h.01\" />", "interest": "<line x1=\"19\" x2=\"5\" y1=\"5\" y2=\"19\" /> <circle cx=\"6.5\" cy=\"6.5\" r=\"2.5\" /> <circle cx=\"17.5\" cy=\"17.5\" r=\"2.5\" />", "other_in": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /> <path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />", "card": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\" /> <line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\" /> <path d=\"M6 14h2\" />", "save": "<path d=\"M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z\" /> <path d=\"M16 10h.01\" /> <path d=\"M2 8v1a2 2 0 0 0 2 2h1\" />", "swap": "<path d=\"M8 3 4 7l4 4\" /> <path d=\"M4 7h16\" /> <path d=\"m16 21 4-4-4-4\" /> <path d=\"M20 17H4\" />", "goal": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <circle cx=\"12\" cy=\"12\" r=\"6\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" />", "overview": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />", "hist": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />", "rep": "<path d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\" /> <path d=\"M21.21 15.89A10 10 0 1 1 8 2.83\" />", "plan": "<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\" />", "left": "<path d=\"m15 18-6-6 6-6\" />", "right": "<path d=\"m9 18 6-6-6-6\" />", "down": "<path d=\"m6 9 6 6 6-6\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "search": "<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />", "trash": "<path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />", "up": "<path d=\"M17 7 7 17\" /> <path d=\"M17 17H7V7\" />", "out": "<path d=\"M7 7h10v10\" /> <path d=\"M7 17 17 7\" />", "pc": "<line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\" /> <line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\" /> <line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\" /> <line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\" /> <path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5\" />", "cash": "<path d=\"M13.744 17.736a6 6 0 1 1-7.48-7.48\" /> <path d=\"M15 6h1v4\" /> <path d=\"m6.134 14.768.866-.5 2 3.464\" /> <circle cx=\"16\" cy=\"8\" r=\"6\" />"};
 const API = "https://vodbstrrcoginzvxntso.supabase.co/functions/v1/app";
 const tg = window.Telegram?.WebApp, $ = (i) => document.getElementById(i);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
-const num = (n) => (n < -0.5 ? "−" : "") + Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+$)/g, "\u00a0"), f = (n) => num(n) + "\u00a0₸";
-const MON = ["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+const svg = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k] ?? IC.cash}</svg>`;
+const num = (n) => (n <= -0.5 ? "−" : "") + Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+$)/g, "\u00a0"), f = (n) => num(n) + "\u00a0₸";
+const MON = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 const GEN = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 const WD = ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
-const mName = (d) => MON[+d.slice(5, 7) - 1] + " " + d.slice(0, 4), dName = (d) => +d.slice(8, 10) + " " + GEN[+d.slice(5, 7) - 1];
+const dName = (d) => +d.slice(8, 10) + " " + GEN[+d.slice(5, 7) - 1], mGen = (d) => GEN[+d.slice(5, 7) - 1] + " " + d.slice(0, 4);
 const step = (d, n) => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1 + n, 1)).toISOString().slice(0, 10);
+const back = (d, n) => new Date(Date.parse(d + "T00:00Z") - n * 864e5).toISOString().slice(0, 10);
+const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c;
 const sum = (a, g) => a.reduce((x, y) => x + +g(y), 0);
-const LOOK = { rent: ["🏠", "#c0476d"], credit: ["🏦", "#d9822b"], swim: ["🏊", "#2b95c9"], bills: ["💡", "#c9a227"], food: ["🍲", "#4f9d4f"], groceries: ["🛒", "#4f9d4f"], near: ["🏪", "#5aa9d6"], delivery: ["🛵", "#d9822b"], cafe: ["☕", "#9a6b43"], kids: ["🧸", "#2f9c8c"], own_k: ["👤", "#4a68c4"], own_n: ["💅", "#c15fa0"], health: ["💊", "#8a4fbf"], taxi: ["🚕", "#d1a11f"], gifts: ["🎁", "#7aa63a"], home: ["🧺", "#5b8a99"], wear: ["👕", "#cc5240"], misc: ["❗", "#a0522d"], subs: ["📱", "#5b6fd6"], big: ["💻", "#3c6e9e"], repair: ["🔨", "#8d7b52"], education: ["🎓", "#6a5acd"], salary: ["💰", "#4f9d4f"], gift_in: ["🎁", "#c15fa0"], interest: ["📈", "#2f9c8c"], other_in: ["➕", "#5b8a99"] };
-const look = (id) => LOOK[id] ?? ["•", "#5b8a99"];
-const WLOOK = (n) => /детей/i.test(n) ? "👶" : /отбасы/i.test(n) ? "🏡" : /депозит|резерв|копилка/i.test(n) ? "🔒" : /налич/i.test(n) ? "💵" : /соц/i.test(n) ? "🏛️" : "💳";
-const TABS = [["home", "Панель"], ["ops", "История"], ["rep", "Отчёт"], ["plan", "Планы"]];
-let tab = "home", who = "", pick = "", q = "", S = null, month = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 7) + "-01", req = 0;
+const COL = { rent: "#5856d6", credit: "#8e6e53", swim: "#0a84c1", bills: "#c77700", food: "#2f9e44", groceries: "#2f9e44", near: "#0d8a80", delivery: "#e0561b", cafe: "#96632f", kids: "#e0427a", own_k: "#0a6fd6", own_n: "#a44bd3", health: "#e0353b", taxi: "#b58100", gifts: "#d6336c", home: "#5f7382", wear: "#3f51b5", misc: "#6e6e76", subs: "#1f7a8c", big: "#374a67", repair: "#a0622d", education: "#6741d9", salary: "#1b7f37", gift_in: "#d6336c", interest: "#0d8a80", other_in: "#5f7382" };
+const col = (id) => COL[id] ?? "#6e6e76", ic = (k, c) => `<span class="ic" style="--c:${c}">${svg(k)}</span>`, cic = (id) => ic(id === "gift_in" ? "gifts" : id, col(id));
+const wic = (w) => ic(w.in_total ? "card" : "save", /kaspi/i.test(w.name) ? "#d9382b" : /freedom/i.test(w.name) ? "#2b8a3e" : /halyk/i.test(w.name) ? "#0b7a5c" : /отбасы/i.test(w.name) ? "#b58100" : "#0a6fd6");
+const TABS = [["home", "Обзор", "overview"], ["ops", "История", "hist"], ["", "", ""], ["rep", "Отчёт", "rep"], ["plan", "Планы", "plan"]];
+let tab = "home", who = "", q = "", S = null, month = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 7) + "-01", req = 0;
+const tap = (k = "sel") => { try { k === "sel" ? tg.HapticFeedback.selectionChanged() : tg.HapticFeedback.notificationOccurred(k); } catch {} };
 
-const theme = () => document.documentElement.classList.toggle("dark", tg?.initData ? tg.colorScheme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches);
-theme(); tg?.onEvent?.("themeChanged", theme); tg?.ready?.(); tg?.expand?.();
+function theme() {
+  const d = tg?.initData ? tg.colorScheme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+  document.documentElement.classList.toggle("dark", d);
+  try { const c = d ? "#000000" : "#f2f2f7"; tg.setHeaderColor(c); tg.setBackgroundColor(c); } catch {}
+}
+theme(); tg?.onEvent?.("themeChanged", theme); tg?.ready?.(); tg?.expand?.(); try { if (tg.isVersionAtLeast("7.7")) tg.disableVerticalSwipes(); } catch {}
+$("prev").innerHTML = svg("left"); $("next").innerHTML = svg("right");
 
-const cat = (id) => S.tree.find((c) => c.id === id), root = (id) => cat(id)?.parent ?? id;
+const cat = (id) => S.tree.find((c) => c.id === id), root = (id) => cat(id)?.parent ?? id, nameOf = (id) => S.people.find((p) => p.id === id)?.name ?? "";
 const mine = () => S.ops.filter((o) => !who || o.who === who);
 const facts = (type) => mine().filter((o) => o.type === type).reduce((r, o) => (r[root(o.cat)] = (r[root(o.cat)] ?? 0) + +o.amount, r), {});
-const bar = (v, t) => { const p = t ? v / t * 100 : 0; return `<div class="b"><i class="${p > 100 ? "o" : ""}" style="width:${Math.min(100, p)}%"></i></div>`; };
-const tile = (o) => `<${o.go ? `button data-go="${o.go}"` : "div"} class="t ${o.dim ? "dim" : ""}"><span class="n">${esc(o.name)}</span><span class="ring" style="--c:${o.c};--p:${o.p}%"><i>${o.e}</i></span><span class="s ${o.red ? "red" : ""}">${f(o.v)}</span>${o.q ? `<span class="q">${o.q}</span>` : ""}</${o.go ? "button" : "div"}>`;
-const H = (a, b) => `<div class="h"><h2>${a}</h2>${b === undefined ? "" : `<b>${b}</b>`}</div>`;
+const bar = (v, t, c, cls = "") => { const p = t > 0 ? v / t * 100 : 0; return `<div class="bar ${cls}" style="--c:${p > 100 ? "var(--red)" : c}"><i style="width:${Math.max(0, Math.min(100, p))}%"></i></div>`; };
+const row = (o) => `<${o.at ? "button " + o.at : "div"} class="row">${o.i ?? ""}<span class="x"><span class="l"><b>${esc(o.a)}</b>${o.s ? `<small>${esc(o.s)}</small>` : ""}${o.extra ?? ""}</span><span class="v n ${o.c ?? ""}">${o.v}${o.vs ? `<small>${esc(o.vs)}</small>` : ""}</span></span></${o.at ? "button" : "div"}>`;
+const H = (a, b) => `<div class="h"><h2>${a}</h2>${b === undefined ? "" : `<span class="n">${b}</span>`}</div>`;
+const lastDay = () => new Date(Date.UTC(+month.slice(0, 4), +month.slice(5, 7), 0)).getUTCDate(), isNow = () => S.today.slice(0, 7) === month.slice(0, 7);
+const opRow = (o) => { const inc = o.type === "income", t = o.type;
+  return row({ at: `data-op="${o.id}"`, i: t === "transfer" ? ic("swap", "#6e6e76") : t === "saving" ? ic("goal", "#0a6fd6") : cic(o.cat), a: t === "transfer" ? "Перевод" : t === "saving" ? o.goal : cat(o.cat)?.name, s: t === "transfer" ? `${o.wallet ?? "?"} → ${o.wallet2 ?? "?"}` : o.note, v: (inc ? "+" : "") + f(o.amount), c: inc ? "green" : t === "expense" ? "" : "mut", vs: who ? o.wallet : nameOf(o.who) }); };
+const byDay = (a) => { const d = a.reduce((r, o) => ((r[o.day] ??= []).push(o), r), {});
+  return Object.keys(d).map((k) => { const t = sum(d[k], (o) => o.type === "expense" ? o.amount : 0), nm = k === S.today ? "Сегодня" : k === back(S.today, 1) ? "Вчера" : `${dName(k)}, ${WD[new Date(k + "T00:00Z").getUTCDay()]}`; return `<div class="dh"><span>${nm}</span><span>${t ? f(t) : ""}</span></div><div class="card">${d[k].map(opRow).join("")}</div>`; }).join(""); };
 
 const V = {
   home() {
-    const e = facts("expense"), i = facts("income"), out = sum(Object.values(e), (x) => x), inc = sum(Object.values(i), (x) => x);
-    const live = S.cats.filter((c) => c.grp === "living"), left = sum(live, (c) => c.remaining), plan = sum(live, (c) => c.plan);
-    const cur = S.today.slice(0, 7) === month.slice(0, 7), last = new Date(Date.UTC(+month.slice(0, 4), +month.slice(5, 7), 0)).getUTCDate(), days = last - +S.today.slice(8) + 1;
-    const top = who ? "" : `<div class="card"><small>${left < 0 ? "Лимит на жизнь превышен на" : "На жизнь осталось"}</small><div class="big ${left < 0 ? "red" : ""}">${f(Math.abs(left))}</div>${bar(plan - left, plan)}<small>${cur && left > 0 ? `${f(left / days)} в день, дней: ${days}` : `${f(plan - left)} из ${f(plan)}`}</small></div>`;
-    const ws = S.wallets.filter((w) => !who || w.who === who), names = Object.fromEntries(S.people.map((p) => [p.id, p.name]));
-    const inT = S.cats.filter((c) => c.kind === "income" && (i[c.category_id] || +c.plan)), ex = S.cats.filter((c) => c.kind === "expense" && (e[c.category_id] || +c.plan)).sort((a, b) => (e[b.category_id] ?? 0) - (e[a.category_id] ?? 0) || +b.plan - +a.plan);
-    return top + H("Доходы", f(inc)) + `<div class="card g">${inT.map((c) => { const v = i[c.category_id] ?? 0; return tile({ name: c.name, e: look(c.category_id)[0], c: look(c.category_id)[1], v, p: +c.plan && !who ? Math.min(100, v / c.plan * 100) : v ? 100 : 0, q: +c.plan && !who ? "из " + num(c.plan) : "", go: c.category_id }); }).join("")}</div>`
-      + H("Кошельки", f(sum(ws.filter((w) => w.in_total), (w) => w.balance))) + `<div class="card g">${ws.map((w) => tile({ name: w.name, e: WLOOK(w.name), c: w.who === "nuriya" ? "#c15fa0" : "#4a68c4", p: 100, v: +w.balance, dim: !w.in_total, red: +w.balance < 0, q: who ? "" : names[w.who] })).join("")}</div><p class="m">Серые кошельки в сумму не входят.</p>`
-      + H("Расходы", f(out)) + `<div class="card g">${ex.map((c) => { const v = e[c.category_id] ?? 0, p = +c.plan, over = !who && p && v > p; return tile({ name: c.name, e: look(c.category_id)[0], c: over ? "var(--red)" : look(c.category_id)[1], v, p: p && !who ? Math.min(100, v / p * 100) : v ? 100 : 0, red: over, q: p && !who ? "из " + num(p) : "", go: c.category_id }); }).join("")}</div>`
-      + (who ? "" : `<p class="m">Кольцо показывает, сколько лимита потрачено. Красное: лимит превышен.</p>`);
+    const e = facts("expense"), out = sum(Object.values(e), (x) => x), inc = sum(Object.values(facts("income")), (x) => x);
+    const live = S.cats.filter((c) => c.grp === "living"), left = sum(live, (c) => c.remaining), plan = sum(live, (c) => c.plan), n = lastDay(), day = +S.today.slice(8), days = n - day + 1;
+    const p = (plan - left) / plan * 100;
+    const hero = who ? "" : `<div class="card pad"><div class="f">${left < 0 ? "Сверх лимита на жизнь" : isNow() ? "Можно потратить до конца месяца" : "Осталось от лимита на жизнь"}</div><div class="n hero ${left < 0 ? "red" : ""}">${num(Math.abs(left))} <span>₸</span></div>
+      <div class="bar" style="--c:${p > 100 ? "var(--red)" : "var(--blue)"}"><i style="width:${Math.min(100, p)}%"></i>${isNow() ? `<b style="left:${Math.min(99, day / n * 100)}%"></b>` : ""}</div>
+      <div class="f" style="margin-top:12px">${isNow() && left > 0 ? `<b style="color:var(--ink);font-weight:600">${f(left / days)} в день</b>, ещё ${days} ${plural(days, "день", "дня", "дней")}` : `Потрачено ${f(plan - left)} из ${f(plan)}`}</div></div>`;
+    const ws = S.wallets.filter((w) => !who || w.who === who), a = ws.filter((w) => w.in_total), b = ws.filter((w) => !w.in_total);
+    const wrow = (w) => row({ i: wic(w), a: w.name, s: who ? "" : nameOf(w.who), v: f(w.balance), c: +w.balance < 0 ? "red" : "" });
+    const ex = S.cats.filter((c) => c.kind === "expense"), on = ex.filter((c) => e[c.category_id]).sort((x, y) => e[y.category_id] - e[x.category_id]), off = ex.filter((c) => !e[c.category_id] && +c.plan);
+    const tile = (c) => { const v = e[c.category_id], pl = who ? 0 : +c.plan, d = pl - v; return `<button class="tile" data-cat="${c.category_id}"><span class="top">${cic(c.category_id)}<span class="nm">${esc(c.name)}</span></span><span class="n">${f(v)}</span>${pl ? `<span class="q ${d < 0 ? "red" : ""}">${d < 0 ? "сверх на " + f(-d) : "осталось " + f(d)}</span>${bar(v, pl, col(c.category_id), "thin")}` : ""}</button>`; };
+    return hero + `<div class="two" ${who ? 'style="margin-top:0"' : ""}><button class="card st" data-inc="1"><span class="f">Доходы</span><span class="n green">${f(inc)}</span></button><button class="card st" data-tab="rep"><span class="f">Расходы</span><span class="n">${f(out)}</span></button></div>`
+      + H("Расходы") + (on.length ? `<div class="tiles">${on.map(tile).join("")}</div>` : `<div class="card empty"><b>Трат пока нет</b>Нажмите «+», чтобы записать первую.</div>`)
+      + (off.length && !who ? `<details class="card" style="margin-top:12px"><summary class="row"><span class="x" style="border:0"><span class="l"><b>Ещё ${off.length} ${plural(off.length, "статья", "статьи", "статей")} без трат</b><small>Лимит ${f(sum(off, (c) => c.plan))}</small></span><span class="chev">${svg("down")}</span></span></summary>${off.map((c) => row({ at: `data-cat="${c.category_id}"`, i: cic(c.category_id), a: c.name, v: f(c.plan), c: "mut" })).join("")}</details>` : "")
+      + H("Кошельки", f(sum(a, (w) => w.balance))) + `<div class="card">${a.map(wrow).join("")}</div>`
+      + (b.length ? `<details class="card" style="margin-top:12px"><summary class="row">${ic("save", "#b58100")}<span class="x" style="border:0"><span class="l"><b>Накопления и депозиты</b></span><span class="v n">${f(sum(b, (w) => w.balance))}</span><span class="chev">${svg("down")}</span></span></summary>${b.map(wrow).join("")}</details>` : "");
   },
   ops() {
-    const s = q.trim().toLowerCase(), names = Object.fromEntries(S.people.map((p) => [p.id, p.name]));
-    const a = mine().filter((o) => (!pick || root(o.cat) === pick || o.cat === pick) && (!s || [o.note, cat(o.cat)?.name, o.goal].join(" ").toLowerCase().includes(s)));
-    const inc = sum(a.filter((o) => o.type === "income"), (o) => o.amount), out = sum(a.filter((o) => o.type === "expense"), (o) => o.amount);
-    const byDay = a.reduce((r, o) => ((r[o.day] ??= []).push(o), r), {});
-    const item = (o) => { const c = cat(o.cat), [e] = o.type === "transfer" ? ["🔁"] : o.type === "saving" ? ["🎯"] : look(o.cat);
-      const kind = o.type === "transfer" ? `Перевод: ${o.wallet ?? "?"} → ${o.wallet2 ?? "?"}` : o.type === "saving" ? "В цель: " + o.goal : c?.name;
-      return `<div class="li"><i>${e}</i><div><div class="r"><b>${esc(kind)}</b><b class="${o.type === "income" ? "green" : ""}">${o.type === "income" ? "+" : ""}${f(o.amount)}</b></div><div class="r"><small>${esc(o.note)}</small><small>${esc([names[o.who], o.type === "transfer" ? "" : o.wallet].filter(Boolean).join(", "))}</small></div></div></div>`; };
-    return `<input class="q0" id="q" type="search" placeholder="Поиск по записям" aria-label="Поиск по записям" value="${esc(q)}">
-    ${pick ? `<p class="m">Статья: <b>${esc(cat(pick)?.name)}</b> <button class="seg" style="display:inline;border:0;padding:8px 12px;margin:0" data-pick="">Показать все</button></p>` : ""}
-    <div class="two"><div class="card"><small>Поступления</small><b class="green">${f(inc)}</b></div><div class="card"><small>Траты</small><b class="red">${f(out)}</b></div></div>
-    ${Object.keys(byDay).map((d) => { const t = sum(byDay[d], (o) => o.type === "income" ? o.amount : o.type === "expense" ? -o.amount : 0); return `<div class="h"><small><b style="font-size:14px">${dName(d)}, ${WD[new Date(d + "T00:00Z").getUTCDay()]}</b></small><small>${t ? f(t) : ""}</small></div><div class="card" style="padding-block:3px">${byDay[d].map(item).join("")}</div>`; }).join("") || `<p class="msg m">Записей нет. Напишите трату боту, и она появится здесь.</p>`}`;
+    const s = q.trim().toLowerCase(), a = mine().filter((o) => !s || [o.note, cat(o.cat)?.name, o.goal, o.wallet, Math.round(o.amount)].join(" ").toLowerCase().includes(s));
+    return `<label class="srch">${svg("search")}<input id="q" type="search" placeholder="Поиск" aria-label="Поиск по записям" value="${esc(q)}"></label>${byDay(a) || `<div class="empty" style="margin-top:24px"><b>${s ? "Ничего не нашлось" : "Записей нет"}</b>${s ? "Попробуйте другое слово или сумму." : "Нажмите «+», чтобы записать трату."}</div>`}`;
   },
   rep() {
-    const e = Object.entries(facts("expense")).sort((a, b) => b[1] - a[1]), out = sum(e, (x) => x[1]), plan = sum(S.cats.filter((c) => c.kind === "expense"), (c) => c.plan);
-    const cur = S.today.slice(0, 7) === month.slice(0, 7), days = cur ? +S.today.slice(8) : new Date(Date.UTC(+month.slice(0, 4), +month.slice(5, 7), 0)).getUTCDate();
-    let at = 0; const C = 2 * Math.PI * 70;
-    const arcs = e.map(([k, v]) => { const L = v / out * C, s = `<circle cx="100" cy="100" r="70" fill="none" stroke="${look(k)[1]}" stroke-width="34" stroke-dasharray="${Math.max(L - 2, .5)} ${C}" stroke-dashoffset="${-at}"/>`; at += L; return s; }).join("");
-    const mx = Math.max(1, ...S.trend.flatMap((t) => [+t.out, +t.inc])), has = S.trend.some((t) => +t.out || +t.inc);
-    return `<div class="card">${out ? `<svg viewBox="0 0 200 200" role="img" aria-label="Расходы по статьям" style="display:block;width:min(270px,80%);margin:auto"><g transform="rotate(-90 100 100)">${arcs}</g><text x="100" y="96" text-anchor="middle" font-size="11" fill="var(--mut)">Расходы</text><text x="100" y="113" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">${f(out)}</text></svg>` : `<p class="msg m">За этот месяц расходов нет.</p>`}</div>
-    <div class="two"><div class="card"><small>${who ? "План семьи" : "План"}</small><b>${f(plan)}</b></div><div class="card"><small>В среднем за день</small><b>${f(out / days)}</b></div></div>
-    ${out ? H("Куда ушли деньги") + `<div class="card" style="padding-block:3px">${e.map(([k, v]) => `<div class="li"><span class="dot" style="background:${look(k)[1]}"></span><div><div class="r"><b>${esc(cat(k)?.name)}</b><b>${f(v)}</b></div>${S.tree.some((c) => c.parent === k) ? mine().filter((o) => o.type === "expense" && root(o.cat) === k).length ? Object.entries(mine().filter((o) => o.type === "expense" && root(o.cat) === k).reduce((r, o) => (r[o.cat] = (r[o.cat] ?? 0) + +o.amount, r), {})).map(([c, x]) => `<div class="r"><small>${esc(cat(c)?.name)}</small><small>${f(x)}</small></div>`).join("") : "" : ""}</div><small style="width:42px;text-align:right">${(v / out * 100).toFixed(0)}%</small></div>`).join("")}</div>` : ""}
-    ${has ? H("Доходы и расходы семьи") + `<div class="card">${S.trend.filter((t) => +t.out || +t.inc).map((t) => `<div style="margin:10px 0"><small>${mName(t.m)}</small>${[["inc", "var(--green)"], ["out", "var(--red)"]].map(([k, c]) => `<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><span style="height:14px;border-radius:3px;background:${c};width:calc((100% - 118px)*${t[k] / mx})"></span><small>${f(t[k])}</small></div>`).join("")}</div>`).join("")}<small>Зелёная полоса: доходы, красная: расходы.</small></div>` : ""}`;
+    const e = Object.entries(facts("expense")).sort((a, b) => b[1] - a[1]), out = sum(e, (x) => x[1]), days = isNow() ? +S.today.slice(8) : lastDay(), plan = sum(S.cats.filter((c) => c.kind === "expense"), (c) => c.plan);
+    const C = 2 * Math.PI * 80; let at = 0;
+    const arcs = e.map(([k, v]) => { const L = v / out * C, s = `<circle cx="100" cy="100" r="80" fill="none" stroke="${col(k)}" stroke-width="22" stroke-dasharray="${Math.max(L - (e.length > 1 ? 3 : 0), 1)} ${C}" stroke-dashoffset="${-at}"/>`; at += L; return s; }).join("");
+    const T = S.trend.filter((t) => +t.out || +t.inc), mx = Math.max(1, ...T.flatMap((t) => [+t.out, +t.inc]));
+    return (out ? `<div class="card pad"><svg viewBox="0 0 200 200" role="img" aria-label="Расходы по статьям" style="display:block;width:min(260px,82%);margin:auto"><g transform="rotate(-90 100 100)">${arcs}</g><text x="100" y="92" text-anchor="middle" font-size="12" fill="var(--mut)">Расходы</text><text x="100" y="113" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)" class="n">${f(out)}</text></svg></div>
+      <div class="two"><div class="card st"><span class="f">В среднем за день</span><span class="n">${f(out / days)}</span></div><div class="card st"><span class="f">${who ? "План семьи" : "План на месяц"}</span><span class="n">${f(plan)}</span></div></div>
+      ${H("По статьям")}<div class="card">${e.map(([k, v]) => row({ at: `data-cat="${k}"`, i: cic(k), a: cat(k)?.name, v: f(v), vs: Math.round(v / out * 100) + "%" })).join("")}</div>` : `<div class="card empty"><b>Отчёта пока нет</b>Он появится после первой траты за месяц.</div>`)
+      + (T.length ? H("По месяцам") + `<div class="card pad"><div class="tr">${T.map((t) => `<div><span><i style="background:var(--green);height:${t.inc / mx * 100}%"></i><i style="background:var(--red);height:${t.out / mx * 100}%"></i></span>${MON[+t.m.slice(5, 7) - 1].slice(0, 3).toLowerCase()}</div>`).join("")}</div><div class="key"><span><i style="background:var(--green)"></i>Доходы</span><span><i style="background:var(--red)"></i>Расходы</span></div></div><p class="note">Вся семья. Последний месяц: доходы ${f(T.at(-1).inc)}, расходы ${f(T.at(-1).out)}.</p>` : "");
   },
   plan() {
     const fam = S.debts.filter((d) => d.by === "family"), biz = S.debts.filter((d) => d.by !== "family");
     const left = (e) => (+e.slice(0, 4) - +month.slice(0, 4)) * 12 + +e.slice(5, 7) - +month.slice(5, 7) + 1;
-    const one = (d) => `<div class="li"><div><div class="r"><b>${esc(d.name)}</b><b>${f(d.monthly)}</b></div><div class="r"><small>${d.ends ? `до ${dName(d.ends)} ${d.ends.slice(0, 4)}` : "без срока"}</small><small>${d.balance ? `остаток ${f(d.balance)}` : d.ends ? "платежей: " + left(d.ends) : ""}</small></div></div></div>`;
-    const g = (x) => { const v = x.account ?? x.saved; return `<div class="li"><div><div class="r"><b>${esc(x.name)}</b><b>${x.owner === "family" ? f(v) : +x.monthly ? f(x.now) : ""}</b></div>${x.target ? bar(+v, +x.target) : ""}<small>${[x.target ? "цель " + f(x.target) : "", +x.monthly ? "план " + f(x.monthly) + " в месяц" : "", x.owner === "family" ? (+x.now ? "за месяц +" + f(x.now) : "") : "отложено за месяц"].filter(Boolean).join(", ")}</small></div></div>`; };
-    const kids = S.goals.filter((x) => x.owner !== "family");
-    return H("Цели") + `<div class="card" style="padding-block:3px">${S.goals.filter((x) => x.owner === "family").map(g).join("")}</div>`
-      + H("Деньги детей", f(kids[0]?.account ?? 0)) + `<div class="card" style="padding-block:3px">${kids.map(g).join("")}</div>`
-      + H("Рассрочки и кредиты", f(sum(fam, (d) => d.monthly))) + `<div class="card" style="padding-block:3px">${fam.map(one).join("")}</div>`
-      + (biz.length ? H("Платит 7PLAY", f(sum(biz, (d) => d.monthly))) + `<div class="card" style="padding-block:3px">${biz.map(one).join("")}</div>` : "");
+    const debt = (i) => (d) => row({ i: ic(i ?? (/авто/i.test(d.name) ? "taxi" : /паркинг/i.test(d.name) ? "rent" : /налог/i.test(d.name) ? "interest" : /зал/i.test(d.name) ? "health" : "credit"), "#5f7382"), a: d.name, s: d.ends ? "до " + mGen(d.ends) : "каждый месяц", v: f(d.monthly), vs: d.ends ? `ещё ${left(d.ends)} ${plural(left(d.ends), "платёж", "платежа", "платежей")}` : "" });
+    const next = fam.filter((d) => d.ends).sort((a, b) => a.ends < b.ends ? -1 : 1)[0], kids = S.goals.filter((g) => g.owner !== "family");
+    const goal = (g) => { const v = +(g.account ?? g.saved); return row({ i: ic(/ремонт/i.test(g.name) ? "repair" : /акци/i.test(g.name) ? "overview" : g.target ? "goal" : "save", /ремонт/i.test(g.name) ? "#a0622d" : "#0a6fd6"), a: g.name, s: g.target ? `цель ${f(g.target)}` : +g.monthly ? `план ${f(g.monthly)} в месяц` : "", v: f(v), extra: g.target ? bar(v, +g.target, "var(--blue)", "thin") : "" }); };
+    return (next ? `<div class="card pad"><div class="f">После ${mGen(next.ends)} освободится</div><div class="n" style="font-size:34px;font-weight:700;letter-spacing:-.02em;margin:4px 0">${f(next.monthly)}</div><div class="f">каждый месяц, когда закроете «${esc(next.name)}»</div></div>` : "")
+      + H("Цели") + `<div class="card">${S.goals.filter((g) => g.owner === "family").map(goal).join("")}</div>`
+      + H("Деньги детей", f(kids[0]?.account ?? 0)) + `<div class="card">${kids.map((g) => row({ i: ic("kids", "#e0427a"), a: g.name, s: `план ${f(g.monthly)} в месяц`, v: f(g.now), vs: "за месяц" })).join("")}</div>`
+      + H("Платежи", f(sum(fam, (d) => d.monthly))) + `<div class="card">${fam.map(debt()).join("")}</div>`
+      + (biz.length ? H("Платит 7PLAY", f(sum(biz, (d) => d.monthly))) + `<div class="card">${biz.map(debt("pc")).join("")}</div>` : "");
   },
 };
 function draw() {
-  $("mon").textContent = mName(month);
-  $("nav").innerHTML = TABS.map((t) => `<button data-tab="${t[0]}"${t[0] === tab ? ' aria-current="page"' : ""}>${t[1]}</button>`).join("");
-  $("add").hidden = !S || (tab !== "home" && tab !== "ops");
+  $("mon").innerHTML = `${MON[+month.slice(5, 7) - 1]} <small>${month.slice(0, 4)}</small>`;
+  $("nav").innerHTML = TABS.map((t) => t[0] ? `<button data-tab="${t[0]}"${t[0] === tab ? ' aria-current="page"' : ""}>${svg(t[2])}${t[1]}</button>` : `<button class="add" data-add="1" aria-label="Новая запись"${S ? "" : " disabled"}>${svg("plus")}</button>`).join("");
   $("seg").innerHTML = S && tab !== "plan" ? `<div class="seg">${[["", "Семья"], ...S.people.map((p) => [p.id, p.name])].map((p) => `<button data-who="${p[0]}" aria-pressed="${who === p[0]}">${esc(p[1])}</button>`).join("")}</div>` : "";
   if (S) $("main").innerHTML = V[tab]();
 }
-const fail = (t, again) => { S = null; draw(); $("main").innerHTML = `<div class="msg"><p>${t}</p>${again ? '<button class="act" data-again="1">Повторить</button>' : ""}</div>`; };
+/* Шторка */
+let F = null, from = null, gone = 0;
+function open(title, body) {
+  clearTimeout(gone); if ($("layer").hidden) from = document.activeElement;
+  $("sh").innerHTML = `<h2>${title}</h2><button class="ib" data-close="1" aria-label="Закрыть">${svg("x")}</button>`; $("sb").innerHTML = body;
+  $("layer").hidden = false; document.body.classList.add("lock"); $("page").inert = $("tabs").inert = true; $("sheet").style.transform = "";
+  $("sheet").setAttribute("aria-label", $("sh").textContent.trim()); void $("sheet").offsetHeight; $("layer").classList.add("open"); $("sheet").focus({ preventScroll: true });
+  try { tg.BackButton.show(); } catch {}
+}
+function close() {
+  F = null; $("layer").classList.remove("open"); $("sheet").style.transform = ""; document.body.classList.remove("lock"); $("page").inert = $("tabs").inert = false;
+  gone = setTimeout(() => { $("layer").hidden = true; }, 330); try { tg.BackButton.hide(); } catch {} from?.isConnected && from.focus({ preventScroll: true });
+}
+try { tg.BackButton.onClick(close); } catch {}
+$("dim").onclick = close; addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("layer").hidden) close(); });
+let y0 = null; $("grab").onpointerdown = (e) => { if (e.target.closest("button")) return; y0 = e.clientY; $("grab").setPointerCapture(e.pointerId); $("sheet").style.transition = "none"; };
+$("grab").onpointermove = (e) => { if (y0 !== null) $("sheet").style.transform = `translateY(${Math.max(0, e.clientY - y0)}px)`; };
+$("grab").onpointerup = $("grab").onpointercancel = (e) => { if (y0 === null) return; const d = e.clientY - y0; y0 = null; $("sheet").style.transition = ""; d > 90 ? close() : $("sheet").style.transform = ""; };
+
+function catSheet(id) {
+  const c = S.cats.find((x) => x.category_id === id), a = mine().filter((o) => root(o.cat) === id), v = sum(a, (o) => o.amount), p = who ? 0 : +c.plan, kids = S.tree.filter((x) => x.parent === id).map((x) => [x, sum(a.filter((o) => o.cat === x.id), (o) => o.amount)]).filter((x) => x[1]).sort((x, y) => y[1] - x[1]);
+  open(`${cic(id)}${esc(c.name)}`, `<div class="card pad"><div class="f">${p ? v > p ? "Сверх лимита" : "Осталось" : c.kind === "income" ? "Получено" : "Потрачено"}</div><div class="n hero ${p && v > p ? "red" : ""}" style="font-size:40px">${num(p ? Math.abs(p - v) : v)} <span>₸</span></div>${p ? bar(v, p, col(id)) + `<div class="f" style="margin-top:10px">${f(v)} из ${f(p)}</div>` : ""}</div>${kids.length > 1 ? `<div class="card" style="margin-top:12px">${kids.map(([x, s]) => row({ i: cic(x.id), a: x.name, v: f(s) })).join("")}</div>` : ""}${byDay(a) || '<p class="empty">Записей за месяц нет.</p>'}`);
+}
+function opSheet(id) {
+  const o = S.ops.find((x) => String(x.id) === id); if (!o) return;
+  const t = { expense: "Трата", income: "Доход", transfer: "Перевод", saving: "Накопление" }[o.type];
+  open(t, `<div class="n hero" style="text-align:center;margin:8px 0 18px">${num(o.amount)} <span>₸</span></div><div class="card">${[["Статья", cat(o.cat)?.name], ["Цель", o.goal], ["Описание", o.note], ["Дата", dName(o.day) + " " + o.day.slice(0, 4)], ["Кошелёк", o.type === "transfer" ? `${o.wallet ?? "?"} → ${o.wallet2 ?? "?"}` : o.wallet], ["Записал", nameOf(o.who)]].filter((x) => x[1]).map((x) => `<div class="row" style="min-height:52px"><span class="x"><span class="mut">${x[0]}</span><span class="l" style="text-align:right;overflow-wrap:anywhere">${esc(x[1])}</span></span></div>`).join("")}</div><p class="err" id="err" role="alert"></p>${o.who === S.me ? `<button class="btn ghost" data-del="${o.id}">Удалить запись</button>` : `<p class="note" style="text-align:center">Удалить может только ${esc(nameOf(o.who))}.</p>`}`);
+}
+/* Новая запись */
+function addSheet() {
+  const own = S.wallets.filter((w) => w.who === S.me && w.in_total);
+  F = { type: "expense", cat: "", wallet: (own.find((w) => w.is_default) ?? own[0])?.id, day: S.today, key: crypto.randomUUID() };
+  open("Новая запись", `<div class="seg" style="margin:4px 0">${[["expense", "Трата"], ["income", "Доход"]].map((t) => `<button data-ft="${t[0]}">${t[1]}</button>`).join("")}</div><label class="amt"><input class="n" id="amt" inputmode="numeric" autocomplete="off" placeholder="0 ₸" aria-label="Сумма в тенге"></label><div class="card pick" id="pick"></div>
+    <input class="inp" id="note" maxlength="100" autocomplete="off" placeholder="Описание, если нужно" aria-label="Описание" style="margin-top:12px"><div class="lab">Кошелёк</div><div class="chips" id="fw">${own.map((w) => `<button data-fw="${w.id}">${esc(w.name)}</button>`).join("")}</div><div class="lab">Когда</div><div class="chips" id="fd">${[[S.today, "Сегодня"], [back(S.today, 1), "Вчера"], [back(S.today, 2), "Позавчера"]].map((d) => `<button data-fd="${d[0]}">${d[1]}</button>`).join("")}</div><div class="ft"><p class="err" id="err" role="alert"></p><button class="btn" id="save" data-save="1">Сохранить</button></div>`);
+  picks(); form(); $("amt").focus();
+}
+function picks() {
+  const use = S.ops.reduce((r, o) => (r[o.cat] = (r[o.cat] ?? 0) + (o.who === S.me ? 2 : 1), r), {}), hide = S.me === "kuandyk" ? "own_n" : "own_k";
+  const a = S.tree.filter((c) => c.kind === F.type && c.id !== hide && !S.tree.some((x) => x.parent === c.id)).map((c, i) => [c, use[c.id] ?? 0, i]).sort((x, y) => y[1] - x[1] || x[2] - y[2]);
+  const all = F.all || a.length <= 8;
+  $("pick").innerHTML = (all ? a : a.slice(0, 8)).map(([c]) => `<button data-fc="${c.id}">${cic(c.id)}${esc(/^Личные/.test(c.name) ? "Личное" : c.name)}</button>`).join("") + (all ? "" : '<button class="more" data-more="1">Все статьи</button>');
+}
+const amount = () => +$("amt").value.replace(/\D/g, "");
+function form() {
+  const set = (k, v) => document.querySelectorAll(`#sheet [data-${k}]`).forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-" + k) === String(v)));
+  set("ft", F.type); set("fc", F.cat); set("fw", F.wallet); set("fd", F.day); $("save").disabled = !amount() || !F.cat || F.busy;
+}
+const call = async (b) => { const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ initData: tg.initData, month, ...b }) }); return [r.status, await r.json().catch(() => ({}))]; };
+async function save() {
+  const x = F; x.busy = true; $("err").textContent = ""; $("save").textContent = "Сохраняю…"; form();
+  let ok = false; try { const [s] = await call({ action: "add", type: x.type, amount: amount(), cat: x.cat, wallet: x.wallet, day: x.day, note: $("note").value.trim(), key: x.key }); ok = s === 200; } catch {}
+  if (F !== x) return ok && load();
+  x.busy = false;
+  if (ok) { tap("success"); close(); month = x.day.slice(0, 7) + "-01"; return load(); }
+  tap("error"); $("save").textContent = "Сохранить"; $("err").textContent = "Не сохранилось. Проверьте интернет и нажмите ещё раз."; form();
+}
+async function del(id) {
+  const go = async () => { let ok = false; try { const [s] = await call({ action: "del", id: +id }); ok = s === 200; } catch {} if (ok) { tap("success"); close(); load(); } else if ($("err")) $("err").textContent = "Не удалилось. Попробуйте ещё раз."; };
+  try { tg.showConfirm("Удалить эту запись?", (y) => y && go()); } catch { $("err").textContent = "Обновите Telegram, чтобы удалять записи здесь."; }
+}
+const fail = (h, t, again) => { S = null; draw(); $("main").innerHTML = `<div class="empty" style="padding-top:80px"><b>${h}</b>${t}${again ? '<button class="btn" data-again="1" style="margin-top:20px">Повторить</button>' : ""}</div>`; };
 async function load() {
   draw();
-  if (!tg?.initData) return fail("Откройте приложение кнопкой «Бюджет» в вашем боте в Telegram.");
-  const n = ++req; $("main").style.opacity = .5;
-  if (!S) $("main").innerHTML = '<p class="msg m">Загружаю…</p>';
+  if (!tg?.initData) return fail("Откройте из Telegram", "Нажмите кнопку «Бюджет» в вашем боте.");
+  const n = ++req; if (!S) $("main").innerHTML = [190, 84, 120, 220].map((h) => `<div class="sk" style="height:${h}px"></div>`).join("");
   try {
-    const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ initData: tg.initData, month }) });
-    const j = await r.json().catch(() => ({}));
-    if (n !== req) return;
-    if (r.status === 401) fail("Время входа истекло. Закройте приложение и откройте снова из бота.");
-    else if (r.status === 403) fail("Нет доступа. Сначала войдите в бот по личной ссылке.");
-    else if (!r.ok) throw 0;
-    else { S = j; draw(); }
-  } catch { if (n === req) fail("Не удалось загрузить данные. Проверьте интернет.", true); }
-  if (n === req) $("main").style.opacity = 1;
+    const [s, j] = await call({}); if (n !== req) return;
+    if (s === 401) fail("Нужно войти заново", "Закройте приложение и откройте снова из бота.");
+    else if (s === 403) fail("Нет доступа", "Сначала войдите в бот по личной ссылке.");
+    else if (s !== 200) throw 0; else { S = j; draw(); }
+  } catch { if (n === req) fail("Нет связи", "Проверьте интернет и попробуйте снова.", true); }
 }
-$("prev").onclick = () => { month = step(month, -1); load(); };
-$("next").onclick = () => { month = step(month, 1); load(); };
-$("add").onclick = () => tg?.close?.();
-document.addEventListener("click", (e) => { const d = e.target.closest("button")?.dataset; if (!d) return;
-  if (d.tab) { tab = d.tab; pick = ""; q = ""; draw(); scrollTo(0, 0); }
-  else if (d.who !== undefined) { who = d.who; draw(); }
-  else if (d.go) { pick = d.go; tab = "ops"; draw(); scrollTo(0, 0); }
-  else if (d.pick !== undefined) { pick = d.pick; draw(); }
-  else if (d.again) load(); });
-document.addEventListener("input", (e) => { if (e.target.id !== "q") return; q = e.target.value; const at = e.target.selectionStart; draw(); $("q").focus(); try { $("q").setSelectionRange(at, at); } catch {} });
-document.addEventListener("visibilitychange", () => { if (!document.hidden && S && !q) load(); });
+const go = (n) => { month = step(month, n); tap(); load(); };
+$("prev").onclick = () => go(-1); $("next").onclick = () => go(1);
+document.addEventListener("click", (e) => { const b = e.target.closest("button"), d = b?.dataset; if (!d) return;
+  if (d.tab) { if (tab !== d.tab) tap(); tab = d.tab; q = ""; draw(); scrollTo(0, 0); }
+  else if (d.who !== undefined) { who = d.who; tap(); draw(); }
+  else if (d.cat) catSheet(d.cat); else if (d.op) opSheet(d.op); else if (d.add) addSheet(); else if (d.close) close();
+  else if (d.inc) { const a = mine().filter((o) => o.type === "income"); open("Доходы", byDay(a) || '<p class="empty">Доходов за месяц нет.</p>'); }
+  else if (d.ft) { F.type = d.ft; F.cat = ""; tap(); picks(); form(); } else if (d.fc) { F.cat = d.fc; tap(); form(); } else if (d.fw) { F.wallet = +d.fw; tap(); form(); } else if (d.fd) { F.day = d.fd; tap(); form(); }
+  else if (d.more) { F.all = true; picks(); form(); } else if (d.save) save(); else if (d.del) del(d.del); else if (d.again) load(); });
+document.addEventListener("input", (e) => {
+  if (e.target.id === "q") { q = e.target.value; const at = e.target.selectionStart; draw(); $("q").focus(); try { $("q").setSelectionRange(at, at); } catch {} }
+  if (e.target.id === "amt") { const v = e.target.value.replace(/\D/g, "").slice(0, 9); e.target.value = v ? num(+v) : ""; form(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S && !q && $("layer").hidden) load(); });
+/* Клавиатура не должна закрывать шторку */
+window.visualViewport?.addEventListener("resize", () => { const v = visualViewport, k = Math.max(0, innerHeight - v.height - v.offsetTop), up = k > 80; $("sheet").style.bottom = up ? k + "px" : ""; $("sheet").style.maxHeight = up ? v.height * .96 + "px" : ""; });
 load();
 </script></body></html>
