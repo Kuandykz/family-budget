@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Семейный бюджет</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f3f6f6;--card:#fff;--ink:#10282c;--mut:#55696d;--line:#dbe5e6;--red:#c8321c;--green:#1a7a3c;--act:#007280;--on:#fff;--disc:#e4eeef}
+:root.dark{--bg:#0a1518;--card:#14262a;--ink:#edf5f5;--mut:#a3b8bb;--line:#294045;--red:#ff8f7a;--green:#7ad694;--act:#5fd0dc;--on:#06252a;--disc:#21393e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Golos Text",system-ui,sans-serif;padding-bottom:calc(150px + env(safe-area-inset-bottom));font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.in{max-width:680px;margin:auto;padding-inline:14px}
+.mon{display:flex;align-items:center;justify-content:space-between;padding-top:6px}
+.mon b{font-weight:600;font-size:18px}.mon b::first-letter{text-transform:uppercase}
+.mon button{width:48px;height:48px;border:0;background:transparent;color:var(--act);font-size:28px;line-height:1}
+.seg{display:flex;gap:4px;background:var(--disc);border-radius:12px;padding:4px;margin:4px 0 8px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--card)}
+h2{font-size:20px;line-height:1.2;margin:0}
+.h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:22px 4px 8px}.h b{font-size:19px;white-space:nowrap}
+.card{background:var(--card);border-radius:16px;padding:14px}
+.big{font-size:clamp(34px,10.5vw,50px);font-weight:700;line-height:1.1;margin:2px 0}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 4px;padding:14px 6px}
+.t{border:0;background:transparent;padding:0;text-align:center;display:block;width:100%}
+.t span{display:block}
+.t .n{font-size:13px;line-height:1.2;color:var(--mut);height:2.4em;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}
+.t .s{font-size:14px;font-weight:600;white-space:nowrap;letter-spacing:-.02em}.t .q{font-size:12px;color:var(--mut);white-space:nowrap}
+.ring{width:58px;height:58px;border-radius:50%;margin:6px auto 5px;display:grid!important;place-items:center;background:conic-gradient(var(--c) var(--p),var(--disc) 0)}
+.ring i{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-style:normal;font-size:25px;line-height:1}
+.dim .s{color:var(--mut)}
+.r{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.r>:last-child{flex:none;text-align:right}.r>:first-child{overflow-wrap:anywhere}
+small,.m{color:var(--mut);font-size:14px}.m{margin:6px 4px}.red{color:var(--red)!important}.green{color:var(--green)}
+.li{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.li:first-child{border-top:0}.li>div{flex:1}.li>i{font-style:normal;font-size:23px;width:30px;text-align:center;flex:none}
+.li b{font-weight:600}
+.b{height:8px;border-radius:4px;background:var(--disc);overflow:hidden;margin:6px 0 4px}.b i{display:block;height:100%;background:var(--act)}.b i.o{background:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.two b{display:block;font-size:18px}
+.q0{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:8px 14px;font-size:16px;margin-top:4px}
+.dot{width:12px;height:12px;border-radius:4px;flex:none}
+.msg{padding:48px 8px;text-align:center}
+.act{border:0;border-radius:12px;background:var(--act);color:var(--on);font-weight:600;min-height:48px;padding:8px 22px}
+#add{position:fixed;left:14px;right:14px;max-width:652px;margin:auto;bottom:calc(72px + env(safe-area-inset-bottom))}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{display:flex;max-width:680px;margin:auto}
+nav button{flex:1;min-height:58px;border:0;border-top:3px solid transparent;background:transparent;color:var(--mut);font-weight:600;font-size:14px}
+nav button[aria-current]{color:var(--act);border-color:var(--act)}
+:focus-visible{outline:3px solid var(--act);outline-offset:-3px}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="in">
+<div class="mon"><button id="prev" aria-label="Предыдущий месяц">‹</button><b id="mon"></b><button id="next" aria-label="Следующий месяц">›</button></div>
+<div id="seg"></div><main id="main"></main></div>
+<button class="act" id="add" hidden>Записать трату в боте</button>
+<nav><div id="nav"></div></nav>
+<script>
+const API = "https://vodbstrrcoginzvxntso.supabase.co/functions/v1/app";
+const tg = window.Telegram?.WebApp, $ = (i) => document.getElementById(i);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const num = (n) => (n < -0.5 ? "−" : "") + Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+$)/g, "\u00a0"), f = (n) => num(n) + "\u00a0₸";
+const MON = ["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+const GEN = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const WD = ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
+const mName = (d) => MON[+d.slice(5, 7) - 1] + " " + d.slice(0, 4), dName = (d) => +d.slice(8, 10) + " " + GEN[+d.slice(5, 7) - 1];
+const step = (d, n) => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1 + n, 1)).toISOString().slice(0, 10);
+const sum = (a, g) => a.reduce((x, y) => x + +g(y), 0);
+const LOOK = { rent: ["🏠", "#c0476d"], credit: ["🏦", "#d9822b"], swim: ["🏊", "#2b95c9"], bills: ["💡", "#c9a227"], food: ["🍲", "#4f9d4f"], groceries: ["🛒", "#4f9d4f"], near: ["🏪", "#5aa9d6"], delivery: ["🛵", "#d9822b"], cafe: ["☕", "#9a6b43"], kids: ["🧸", "#2f9c8c"], own_k: ["👤", "#4a68c4"], own_n: ["💅", "#c15fa0"], health: ["💊", "#8a4fbf"], taxi: ["🚕", "#d1a11f"], gifts: ["🎁", "#7aa63a"], home: ["🧺", "#5b8a99"], wear: ["👕", "#cc5240"], misc: ["❗", "#a0522d"], subs: ["📱", "#5b6fd6"], big: ["💻", "#3c6e9e"], repair: ["🔨", "#8d7b52"], education: ["🎓", "#6a5acd"], salary: ["💰", "#4f9d4f"], gift_in: ["🎁", "#c15fa0"], interest: ["📈", "#2f9c8c"], other_in: ["➕", "#5b8a99"] };
+const look = (id) => LOOK[id] ?? ["•", "#5b8a99"];
+const WLOOK = (n) => /детей/i.test(n) ? "👶" : /отбасы/i.test(n) ? "🏡" : /депозит|резерв|копилка/i.test(n) ? "🔒" : /налич/i.test(n) ? "💵" : /соц/i.test(n) ? "🏛️" : "💳";
+const TABS = [["home", "Панель"], ["ops", "История"], ["rep", "Отчёт"], ["plan", "Планы"]];
+let tab = "home", who = "", pick = "", q = "", S = null, month = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 7) + "-01", req = 0;
+
+const theme = () => document.documentElement.classList.toggle("dark", tg?.initData ? tg.colorScheme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches);
+theme(); tg?.onEvent?.("themeChanged", theme); tg?.ready?.(); tg?.expand?.();
+
+const cat = (id) => S.tree.find((c) => c.id === id), root = (id) => cat(id)?.parent ?? id;
+const mine = () => S.ops.filter((o) => !who || o.who === who);
+const facts = (type) => mine().filter((o) => o.type === type).reduce((r, o) => (r[root(o.cat)] = (r[root(o.cat)] ?? 0) + +o.amount, r), {});
+const bar = (v, t) => { const p = t ? v / t * 100 : 0; return `<div class="b"><i class="${p > 100 ? "o" : ""}" style="width:${Math.min(100, p)}%"></i></div>`; };
+const tile = (o) => `<${o.go ? `button data-go="${o.go}"` : "div"} class="t ${o.dim ? "dim" : ""}"><span class="n">${esc(o.name)}</span><span class="ring" style="--c:${o.c};--p:${o.p}%"><i>${o.e}</i></span><span class="s ${o.red ? "red" : ""}">${f(o.v)}</span>${o.q ? `<span class="q">${o.q}</span>` : ""}</${o.go ? "button" : "div"}>`;
+const H = (a, b) => `<div class="h"><h2>${a}</h2>${b === undefined ? "" : `<b>${b}</b>`}</div>`;
+
+const V = {
+  home() {
+    const e = facts("expense"), i = facts("income"), out = sum(Object.values(e), (x) => x), inc = sum(Object.values(i), (x) => x);
+    const live = S.cats.filter((c) => c.grp === "living"), left = sum(live, (c) => c.remaining), plan = sum(live, (c) => c.plan);
+    const cur = S.today.slice(0, 7) === month.slice(0, 7), last = new Date(Date.UTC(+month.slice(0, 4), +month.slice(5, 7), 0)).getUTCDate(), days = last - +S.today.slice(8) + 1;
+    const top = who ? "" : `<div class="card"><small>${left < 0 ? "Лимит на жизнь превышен на" : "На жизнь осталось"}</small><div class="big ${left < 0 ? "red" : ""}">${f(Math.abs(left))}</div>${bar(plan - left, plan)}<small>${cur && left > 0 ? `${f(left / days)} в день, дней: ${days}` : `${f(plan - left)} из ${f(plan)}`}</small></div>`;
+    const ws = S.wallets.filter((w) => !who || w.who === who), names = Object.fromEntries(S.people.map((p) => [p.id, p.name]));
+    const inT = S.cats.filter((c) => c.kind === "income" && (i[c.category_id] || +c.plan)), ex = S.cats.filter((c) => c.kind === "expense" && (e[c.category_id] || +c.plan)).sort((a, b) => (e[b.category_id] ?? 0) - (e[a.category_id] ?? 0) || +b.plan - +a.plan);
+    return top + H("Доходы", f(inc)) + `<div class="card g">${inT.map((c) => { const v = i[c.category_id] ?? 0; return tile({ name: c.name, e: look(c.category_id)[0], c: look(c.category_id)[1], v, p: +c.plan && !who ? Math.min(100, v / c.plan * 100) : v ? 100 : 0, q: +c.plan && !who ? "из " + num(c.plan) : "", go: c.category_id }); }).join("")}</div>`
+      + H("Кошельки", f(sum(ws.filter((w) => w.in_total), (w) => w.balance))) + `<div class="card g">${ws.map((w) => tile({ name: w.name, e: WLOOK(w.name), c: w.who === "nuriya" ? "#c15fa0" : "#4a68c4", p: 100, v: +w.balance, dim: !w.in_total, red: +w.balance < 0, q: who ? "" : names[w.who] })).join("")}</div><p class="m">Серые кошельки в сумму не входят.</p>`
+      + H("Расходы", f(out)) + `<div class="card g">${ex.map((c) => { const v = e[c.category_id] ?? 0, p = +c.plan, over = !who && p && v > p; return tile({ name: c.name, e: look(c.category_id)[0], c: over ? "var(--red)" : look(c.category_id)[1], v, p: p && !who ? Math.min(100, v / p * 100) : v ? 100 : 0, red: over, q: p && !who ? "из " + num(p) : "", go: c.category_id }); }).join("")}</div>`
+      + (who ? "" : `<p class="m">Кольцо показывает, сколько лимита потрачено. Красное: лимит превышен.</p>`);
+  },
+  ops() {
+    const s = q.trim().toLowerCase(), names = Object.fromEntries(S.people.map((p) => [p.id, p.name]));
+    const a = mine().filter((o) => (!pick || root(o.cat) === pick || o.cat === pick) && (!s || [o.note, cat(o.cat)?.name, o.goal].join(" ").toLowerCase().includes(s)));
+    const inc = sum(a.filter((o) => o.type === "income"), (o) => o.amount), out = sum(a.filter((o) => o.type === "expense"), (o) => o.amount);
+    const byDay = a.reduce((r, o) => ((r[o.day] ??= []).push(o), r), {});
+    const item = (o) => { const c = cat(o.cat), [e] = o.type === "transfer" ? ["🔁"] : o.type === "saving" ? ["🎯"] : look(o.cat);
+      const kind = o.type === "transfer" ? `Перевод: ${o.wallet ?? "?"} → ${o.wallet2 ?? "?"}` : o.type === "saving" ? "В цель: " + o.goal : c?.name;
+      return `<div class="li"><i>${e}</i><div><div class="r"><b>${esc(kind)}</b><b class="${o.type === "income" ? "green" : ""}">${o.type === "income" ? "+" : ""}${f(o.amount)}</b></div><div class="r"><small>${esc(o.note)}</small><small>${esc([names[o.who], o.type === "transfer" ? "" : o.wallet].filter(Boolean).join(", "))}</small></div></div></div>`; };
+    return `<input class="q0" id="q" type="search" placeholder="Поиск по записям" aria-label="Поиск по записям" value="${esc(q)}">
+    ${pick ? `<p class="m">Статья: <b>${esc(cat(pick)?.name)}</b> <button class="seg" style="display:inline;border:0;padding:8px 12px;margin:0" data-pick="">Показать все</button></p>` : ""}
+    <div class="two"><div class="card"><small>Поступления</small><b class="green">${f(inc)}</b></div><div class="card"><small>Траты</small><b class="red">${f(out)}</b></div></div>
+    ${Object.keys(byDay).map((d) => { const t = sum(byDay[d], (o) => o.type === "income" ? o.amount : o.type === "expense" ? -o.amount : 0); return `<div class="h"><small><b style="font-size:14px">${dName(d)}, ${WD[new Date(d + "T00:00Z").getUTCDay()]}</b></small><small>${t ? f(t) : ""}</small></div><div class="card" style="padding-block:3px">${byDay[d].map(item).join("")}</div>`; }).join("") || `<p class="msg m">Записей нет. Напишите трату боту, и она появится здесь.</p>`}`;
+  },
+  rep() {
+    const e = Object.entries(facts("expense")).sort((a, b) => b[1] - a[1]), out = sum(e, (x) => x[1]), plan = sum(S.cats.filter((c) => c.kind === "expense"), (c) => c.plan);
+    const cur = S.today.slice(0, 7) === month.slice(0, 7), days = cur ? +S.today.slice(8) : new Date(Date.UTC(+month.slice(0, 4), +month.slice(5, 7), 0)).getUTCDate();
+    let at = 0; const C = 2 * Math.PI * 70;
+    const arcs = e.map(([k, v]) => { const L = v / out * C, s = `<circle cx="100" cy="100" r="70" fill="none" stroke="${look(k)[1]}" stroke-width="34" stroke-dasharray="${Math.max(L - 2, .5)} ${C}" stroke-dashoffset="${-at}"/>`; at += L; return s; }).join("");
+    const mx = Math.max(1, ...S.trend.flatMap((t) => [+t.out, +t.inc])), has = S.trend.some((t) => +t.out || +t.inc);
+    return `<div class="card">${out ? `<svg viewBox="0 0 200 200" role="img" aria-label="Расходы по статьям" style="display:block;width:min(270px,80%);margin:auto"><g transform="rotate(-90 100 100)">${arcs}</g><text x="100" y="96" text-anchor="middle" font-size="11" fill="var(--mut)">Расходы</text><text x="100" y="113" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">${f(out)}</text></svg>` : `<p class="msg m">За этот месяц расходов нет.</p>`}</div>
+    <div class="two"><div class="card"><small>${who ? "План семьи" : "План"}</small><b>${f(plan)}</b></div><div class="card"><small>В среднем за день</small><b>${f(out / days)}</b></div></div>
+    ${out ? H("Куда ушли деньги") + `<div class="card" style="padding-block:3px">${e.map(([k, v]) => `<div class="li"><span class="dot" style="background:${look(k)[1]}"></span><div><div class="r"><b>${esc(cat(k)?.name)}</b><b>${f(v)}</b></div>${S.tree.some((c) => c.parent === k) ? mine().filter((o) => o.type === "expense" && root(o.cat) === k).length ? Object.entries(mine().filter((o) => o.type === "expense" && root(o.cat) === k).reduce((r, o) => (r[o.cat] = (r[o.cat] ?? 0) + +o.amount, r), {})).map(([c, x]) => `<div class="r"><small>${esc(cat(c)?.name)}</small><small>${f(x)}</small></div>`).join("") : "" : ""}</div><small style="width:42px;text-align:right">${(v / out * 100).toFixed(0)}%</small></div>`).join("")}</div>` : ""}
+    ${has ? H("Доходы и расходы семьи") + `<div class="card">${S.trend.filter((t) => +t.out || +t.inc).map((t) => `<div style="margin:10px 0"><small>${mName(t.m)}</small>${[["inc", "var(--green)"], ["out", "var(--red)"]].map(([k, c]) => `<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><span style="height:14px;border-radius:3px;background:${c};width:calc((100% - 118px)*${t[k] / mx})"></span><small>${f(t[k])}</small></div>`).join("")}</div>`).join("")}<small>Зелёная полоса: доходы, красная: расходы.</small></div>` : ""}`;
+  },
+  plan() {
+    const fam = S.debts.filter((d) => d.by === "family"), biz = S.debts.filter((d) => d.by !== "family");
+    const left = (e) => (+e.slice(0, 4) - +month.slice(0, 4)) * 12 + +e.slice(5, 7) - +month.slice(5, 7) + 1;
+    const one = (d) => `<div class="li"><div><div class="r"><b>${esc(d.name)}</b><b>${f(d.monthly)}</b></div><div class="r"><small>${d.ends ? `до ${dName(d.ends)} ${d.ends.slice(0, 4)}` : "без срока"}</small><small>${d.balance ? `остаток ${f(d.balance)}` : d.ends ? "платежей: " + left(d.ends) : ""}</small></div></div></div>`;
+    const g = (x) => { const v = x.account ?? x.saved; return `<div class="li"><div><div class="r"><b>${esc(x.name)}</b><b>${x.owner === "family" ? f(v) : +x.monthly ? f(x.now) : ""}</b></div>${x.target ? bar(+v, +x.target) : ""}<small>${[x.target ? "цель " + f(x.target) : "", +x.monthly ? "план " + f(x.monthly) + " в месяц" : "", x.owner === "family" ? (+x.now ? "за месяц +" + f(x.now) : "") : "отложено за месяц"].filter(Boolean).join(", ")}</small></div></div>`; };
+    const kids = S.goals.filter((x) => x.owner !== "family");
+    return H("Цели") + `<div class="card" style="padding-block:3px">${S.goals.filter((x) => x.owner === "family").map(g).join("")}</div>`
+      + H("Деньги детей", f(kids[0]?.account ?? 0)) + `<div class="card" style="padding-block:3px">${kids.map(g).join("")}</div>`
+      + H("Рассрочки и кредиты", f(sum(fam, (d) => d.monthly))) + `<div class="card" style="padding-block:3px">${fam.map(one).join("")}</div>`
+      + (biz.length ? H("Платит 7PLAY", f(sum(biz, (d) => d.monthly))) + `<div class="card" style="padding-block:3px">${biz.map(one).join("")}</div>` : "");
+  },
+};
+function draw() {
+  $("mon").textContent = mName(month);
+  $("nav").innerHTML = TABS.map((t) => `<button data-tab="${t[0]}"${t[0] === tab ? ' aria-current="page"' : ""}>${t[1]}</button>`).join("");
+  $("add").hidden = !S || (tab !== "home" && tab !== "ops");
+  $("seg").innerHTML = S && tab !== "plan" ? `<div class="seg">${[["", "Семья"], ...S.people.map((p) => [p.id, p.name])].map((p) => `<button data-who="${p[0]}" aria-pressed="${who === p[0]}">${esc(p[1])}</button>`).join("")}</div>` : "";
+  if (S) $("main").innerHTML = V[tab]();
+}
+const fail = (t, again) => { S = null; draw(); $("main").innerHTML = `<div class="msg"><p>${t}</p>${again ? '<button class="act" data-again="1">Повторить</button>' : ""}</div>`; };
+async function load() {
+  draw();
+  if (!tg?.initData) return fail("Откройте приложение кнопкой «Бюджет» в вашем боте в Telegram.");
+  const n = ++req; $("main").style.opacity = .5;
+  if (!S) $("main").innerHTML = '<p class="msg m">Загружаю…</p>';
+  try {
+    const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ initData: tg.initData, month }) });
+    const j = await r.json().catch(() => ({}));
+    if (n !== req) return;
+    if (r.status === 401) fail("Время входа истекло. Закройте приложение и откройте снова из бота.");
+    else if (r.status === 403) fail("Нет доступа. Сначала войдите в бот по личной ссылке.");
+    else if (!r.ok) throw 0;
+    else { S = j; draw(); }
+  } catch { if (n === req) fail("Не удалось загрузить данные. Проверьте интернет.", true); }
+  if (n === req) $("main").style.opacity = 1;
+}
+$("prev").onclick = () => { month = step(month, -1); load(); };
+$("next").onclick = () => { month = step(month, 1); load(); };
+$("add").onclick = () => tg?.close?.();
+document.addEventListener("click", (e) => { const d = e.target.closest("button")?.dataset; if (!d) return;
+  if (d.tab) { tab = d.tab; pick = ""; q = ""; draw(); scrollTo(0, 0); }
+  else if (d.who !== undefined) { who = d.who; draw(); }
+  else if (d.go) { pick = d.go; tab = "ops"; draw(); scrollTo(0, 0); }
+  else if (d.pick !== undefined) { pick = d.pick; draw(); }
+  else if (d.again) load(); });
+document.addEventListener("input", (e) => { if (e.target.id !== "q") return; q = e.target.value; const at = e.target.selectionStart; draw(); $("q").focus(); try { $("q").setSelectionRange(at, at); } catch {} });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S && !q) load(); });
+load();
+</script></body></html>
