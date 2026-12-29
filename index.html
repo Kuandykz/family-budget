@@ -61,6 +61,8 @@ input::placeholder{color:var(--mut);opacity:1}
 .dock{position:sticky;top:0;z-index:3;margin:0 -16px;padding:12px 16px 8px;background:linear-gradient(var(--bg) 88%,transparent)}
 .dock .card{box-shadow:0 1px 0 var(--line)}.dt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 16px 0;font-size:15px;font-weight:600}.dt small{font-size:13px;color:var(--mut);font-weight:400}
 .rail{padding:8px 6px 10px}.rail .cn{min-height:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 3px;margin-top:4px}.rail .ring{width:50px;height:50px}.rail .ring>span{width:48px;height:48px}
+.fold .row{min-height:48px}.fold .x{border:0;padding:0}.fold b{font-size:15px;font-weight:600!important}.fold small{font-size:13px}.fold [aria-expanded=true] .chev{transform:rotate(180deg)}
+.two2{padding-top:0}.two2 .cell{flex:1 0 78px}.two2 .cn{white-space:normal;min-height:2.3em;display:flex}
 .sep{flex:none;width:1px;background:var(--line);margin:6px 6px}
 .drag .cell{opacity:.3}.drag .cell.can{opacity:1}.drag .cell.from{opacity:.45}
 .cell.over{transform:scale(1.12)}.cell.over .ring{box-shadow:0 0 0 4px var(--blue)}
@@ -123,7 +125,8 @@ const COL = { rent: "#5856d6", credit: "#8e6e53", swim: "#0a84c1", bills: "#c777
 const col = (id) => COL[id] ?? "#6e6e76", ic = (k, c) => `<span class="ic" style="--c:${c}">${svg(k)}</span>`, cic = (id) => ic(id === "gift_in" ? "gifts" : id, col(id));
 const wcol = (w) => /kaspi/i.test(w.name) ? "#d9382b" : /freedom/i.test(w.name) ? "#2b8a3e" : /halyk/i.test(w.name) ? "#0b7a5c" : /отбасы/i.test(w.name) ? "#b58100" : "#0a6fd6", wic = (w) => ic(w.in_total ? "card" : "save", wcol(w));
 const TABS = [["home", "Панель", "overview"], ["ops", "История", "hist"], ["", "", ""], ["rep", "Отчёт", "rep"], ["plan", "Планы", "plan"]];
-let tab = "home", who = "", q = "", S = null, month = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 7) + "-01", req = 0;
+let tab = "home", who = "", q = "", hid = false, S = null, month = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 7) + "-01", req = 0;
+try { hid = localStorage.getItem("fb_income_hidden") === "1"; } catch {}
 const tap = (k = "sel") => { try { k === "sel" ? tg.HapticFeedback.selectionChanged() : tg.HapticFeedback.notificationOccurred(k); } catch {} };
 
 function theme() {
@@ -160,10 +163,10 @@ const V = {
     const wcell = (w, i) => (i && ws[i - 1].who !== w.who ? '<span class="sep"></span>' : "") + cell({ at: `data-wal="${w.id}" data-drop="w:${w.id}"${w.who === S.me ? ` data-src="w:${w.id}"` : ""}`, i: w.in_total ? "card" : "save", c: wcol(w), n: w.who === S.me || who ? w.name : `${w.name}, ${nameOf(w.who)}`, v: +w.balance, red: +w.balance < 0 });
     const inT = S.cats.filter((c) => c.kind === "income"), g = { living: 0, fixed: 1, oneoff: 2 }, food = S.tree.filter((c) => c.parent === "food"), fc = S.cats.find((c) => c.category_id === "food"), fv = e.food ?? 0, fp = +fc.plan;
     const rest = S.cats.filter((c) => c.kind === "expense" && c.category_id !== "food" && !(who === "kuandyk" && c.category_id === "own_n") && !(who === "nuriya" && c.category_id === "own_k")).sort((a, b) => g[a.grp] - g[b.grp]);
-    return hero + `<div class="dock"${who ? ' style="padding-top:0"' : ""}><div class="card"><div class="dt"><span>Кошельки <span class="n">${f(sum(ws.filter((w) => w.in_total), (w) => w.balance))}</span></span>${act ? "<small>тяните вниз на статью</small>" : ""}</div><div class="rail">${ws.map(wcell).join("")}</div></div></div>`
+    const fold = `<div class="card fold" style="margin-top:${who ? 0 : 12}px"><button class="row" data-fold="1" aria-expanded="${!hid}" aria-controls="inc"><span class="x"><span class="l"><b>Доходы <span class="n">${f(inc)}</span></b></span>${!hid && act ? '<small class="mut">тяните на кошелёк</small>' : ""}<span class="chev">${svg("down")}</span></span></button><div class="rail two2" id="inc"${hid ? " hidden" : ""}>${inT.map((c) => cell({ at: `data-cat="${c.category_id}"${act ? ` data-src="i:${c.category_id}"` : ""}`, i: c.category_id === "gift_in" ? "gifts" : c.category_id, c: col(c.category_id), n: c.name.replace(" по депозитам", ""), v: leaf[c.category_id] ?? 0 })).join("")}</div></div>`;
+    return hero + fold + `<div class="dock"><div class="card"><div class="dt"><span>Кошельки <span class="n">${f(sum(ws.filter((w) => w.in_total), (w) => w.balance))}</span></span>${act ? "<small>тяните вниз на статью</small>" : ""}</div><div class="rail">${ws.map(wcell).join("")}</div></div></div>`
       + `<div class="h" style="margin-top:12px"><h2>Расходы</h2><span class="n">${f(out)}</span></div>` + `<div class="card"><button class="row" data-cat="food" style="min-height:0"><span class="x" style="border:0;padding:12px 0 0"><span class="l"><b style="font-weight:600">Еда</b></span><span class="v n" style="font-size:15px">${f(fv)}${!who ? ` <span class="mut" style="font-weight:500">из ${f(fp)}</span>` : ""}</span></span></button>${who ? "" : `<div style="padding:0 16px">${bar(fv, fp, col("food"), "thin")}</div>`}<div class="cells">${food.map((c) => ccell(c.id, 0)).join("")}</div></div>
-      <div class="card cells" style="margin-top:12px">${rest.map((c) => ccell(c.category_id, +c.plan)).join("")}</div>${who ? "" : '<p class="note">Кольцо показывает, сколько лимита потрачено.</p>'}`
-      + H("Доходы", f(inc)) + `<div class="card cells">${inT.map((c) => cell({ at: `data-cat="${c.category_id}"${act ? ` data-src="i:${c.category_id}"` : ""}`, i: c.category_id === "gift_in" ? "gifts" : c.category_id, c: col(c.category_id), n: c.name, v: leaf[c.category_id] ?? 0 })).join("")}</div>${act ? '<p class="note">Пришли деньги? Тяните доход вверх на кошелёк.</p>' : ""}`;
+      <div class="card cells" style="margin-top:12px">${rest.map((c) => ccell(c.category_id, +c.plan)).join("")}</div>${who ? "" : '<p class="note">Кольцо показывает, сколько лимита потрачено.</p>'}`;
   },
   ops() {
     const s = q.trim().toLowerCase(), a = mine().filter((o) => !s || [o.note, o.sub, cat(o.cat)?.name, o.goal, o.wallet, Math.round(o.amount)].join(" ").toLowerCase().includes(s));
@@ -288,7 +291,7 @@ function track() {
   const y = D.y - (D.touch ? 14 : 0), el = document.elementsFromPoint(D.x, y).map((x) => x.closest?.("[data-drop]")).find(Boolean), hit = el && fits(el) ? el : null;
   if (hit !== D.hit) { D.hit?.classList.remove("over"); hit?.classList.add("over"); if (hit) tap(); D.hit = hit; }
 }
-function roll() { if (!D?.on) return; if (D.y > 190) D.out = true; const top = D.out && !D.hit ? 70 - D.y : 0, bot = D.y - ($("tabs").getBoundingClientRect().top - 14), v = top > 0 ? -Math.min(14, 3 + top / 6) : bot > 0 ? Math.min(12, 2 + bot / 6) : 0; if (v) { scrollBy(0, v); track(); } D.raf = requestAnimationFrame(roll); }
+function roll() { if (!D?.on) return; if (D.y > 190) D.out = true; const top = D.out && !D.hit ? 70 - D.y : 0, bot = D.y - ($("tabs").getBoundingClientRect().top + 8), v = top > 0 ? -Math.min(14, 3 + top / 6) : bot > 0 ? Math.min(12, 2 + bot / 6) : 0; if (v) { scrollBy(0, v); track(); } D.raf = requestAnimationFrame(roll); }
 function drop(ok) {
   const d = D; D = null; if (!d) return; clearTimeout(d.t); if (!d.on) return;
   cancelAnimationFrame(d.raf); d.g.remove(); $("main").classList.remove("drag"); document.querySelectorAll(".can,.from,.over").forEach((x) => x.classList.remove("can", "from", "over"));
@@ -343,7 +346,7 @@ $("prev").onclick = () => go(-1); $("next").onclick = () => go(1);
 document.addEventListener("click", (e) => { const b = e.target.closest("button"), d = b?.dataset; if (!d) return;
   if (d.tab) { if (tab !== d.tab) tap(); tab = d.tab; q = ""; draw(); scrollTo(0, 0); }
   else if (d.who !== undefined) { who = d.who; tap(); draw(); }
-  else if (d.addw) addSheet(+d.addw); else if (d.wal) walSheet(d.wal); else if (d.cat) catSheet(d.cat); else if (d.op) opSheet(d.op); else if (d.add) addSheet(); else if (d.close) close();
+  else if (d.fold) { hid = !hid; try { localStorage.setItem("fb_income_hidden", hid ? "1" : "0"); } catch {} tap(); draw(); document.querySelector("[data-fold]")?.focus({ preventScroll: true }); } else if (d.addw) addSheet(+d.addw); else if (d.wal) walSheet(d.wal); else if (d.cat) catSheet(d.cat); else if (d.op) opSheet(d.op); else if (d.add) addSheet(); else if (d.close) close();
   else if (d.inc) { const a = mine().filter((o) => o.type === "income"); open("Доходы", byDay(a) || '<p class="empty">Доходов за месяц нет.</p>'); }
   else if (d.ft) { F.type = d.ft; F.cat = ""; F.sub = null; F.adding = false; tap(); picks(); subs(); form(); } else if (d.fc) { F.cat = d.fc; F.sub = null; F.adding = false; tap(); subs(); form(); } else if (d.fs !== undefined) { F.sub = d.fs ? +d.fs : null; tap(); form(); } else if (d.subnew) { F.adding = true; subs(); } else if (d.subok) subSave(); else if (d.shown) { b.hidden = true; $("note").hidden = false; $("note").focus(); } else if (d.fw) { F.wallet = +d.fw; tap(); form(); } else if (d.fd) { F.day = d.fd; tap(); form(); }
   else if (d.fg) { F.goal = d.fg; tap(); form(); } else if (d.key) { press(d.key); tap(); form(); } else if (d.more) { F.all = true; picks(); form(); } else if (d.save) save(); else if (d.del) del(d.del); else if (d.again) load(); });
