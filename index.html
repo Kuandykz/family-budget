@@ -125,7 +125,7 @@ const COL = { rent: "#5856d6", credit: "#8e6e53", swim: "#0a84c1", bills: "#c777
 const col = (id) => COL[id] ?? "#6e6e76", ic = (k, c) => `<span class="ic" style="--c:${c}">${svg(k)}</span>`, cic = (id) => ic(id === "gift_in" ? "gifts" : id, col(id));
 const wcol = (w) => /kaspi/i.test(w.name) ? "#d9382b" : /freedom/i.test(w.name) ? "#2b8a3e" : /halyk/i.test(w.name) ? "#0b7a5c" : /отбасы/i.test(w.name) ? "#b58100" : "#0a6fd6", wic = (w) => ic(w.in_total ? "card" : "save", wcol(w));
 const TABS = [["home", "Панель", "overview"], ["ops", "История", "hist"], ["", "", ""], ["rep", "Отчёт", "rep"], ["plan", "Планы", "plan"]];
-let tab = "home", who = "", q = "", hid = false, S = null, B = null, month = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 7) + "-01", req = 0;
+let tab = "home", who = null, q = "", hid = false, S = null, B = null, month = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 7) + "-01", req = 0;
 try { hid = localStorage.getItem("fb_income_hidden") === "1"; } catch {}
 const tap = (k = "sel") => { try { k === "sel" ? tg.HapticFeedback.selectionChanged() : tg.HapticFeedback.notificationOccurred(k); } catch {} };
 
@@ -157,10 +157,10 @@ const V = {
     if (!B) return [150, 170, 220].map((h) => `<div class="sk" style="height:${h}px"></div>`).join("");
     if (B === "err") return `<div class="card empty"><b>Реестр не ответил</b>Личный бюджет работает как обычно.<button class="btn" data-bagain="1" style="margin-top:20px">Повторить</button></div>`;
     const cell = (at, i, c, n, v) => `<button class="cell" ${at}><span class="ring no" style="--c:${c}"><span><span>${svg(i)}</span></span></span><span class="cn">${esc(n)}</span><span class="n ${v < 0 ? "red" : ""}">${v === null ? "нет данных" : numH(v)}</span></button>`;
-    const d = B.dividends.filter((x) => x.day.slice(0, 7) === month.slice(0, 7)).sort((a, b) => a.day < b.day ? 1 : -1), reg = -sum(d, (x) => Math.min(0, x.amount)), app = sum(S.ops.filter((o) => o.who === S.me && o.cat === "salary"), (o) => o.amount), gap = Math.round((app - reg) * 100) / 100, old = month < back(S.today, 70).slice(0, 7) + "-01";
-    return `<div class="card"><div class="dt"><span>Кошельки 7PLAY <span class="n">${f(sum(B.wallets, (w) => w.balance ?? 0))}</span></span></div><div class="rail two2">${B.wallets.map((w) => cell(`data-bw="${esc(w.name)}" data-src="b:${esc(w.name)}"`, /kaspi|freedom/i.test(w.name) ? "card" : "cash", acol(w.name), aname(w.name), w.balance)).join("")}</div></div>
-      <p class="note" style="text-align:center;margin:10px 0">Тяните кошелёк 7PLAY вниз на свой, это дивиденды</p>
-      <div class="card"><div class="dt"><span>Мои кошельки</span></div><div class="cells">${own().map((w) => cell(`data-wal="${w.id}" data-drop="w:${w.id}"`, w.in_total ? "card" : "save", wcol(w), w.name, +w.balance)).join("")}</div></div>
+    const d = B.dividends.filter((x) => x.day.slice(0, 7) === month.slice(0, 7)).sort((a, b) => a.day < b.day ? 1 : -1), reg = -sum(d, (x) => Math.min(0, x.amount)), app = sum(S.ops.filter((o) => o.who === "kuandyk" && o.cat === "salary"), (o) => o.amount), ed = S.biz === "edit", gap = Math.round((app - reg) * 100) / 100, old = month < back(S.today, 70).slice(0, 7) + "-01";
+    return `<div class="card"><div class="dt"><span>Кошельки 7PLAY <span class="n">${f(sum(B.wallets, (w) => w.balance ?? 0))}</span></span></div><div class="rail two2">${B.wallets.map((w) => cell(`data-bw="${esc(w.name)}"${ed ? ` data-src="b:${esc(w.name)}"` : ""}`, /kaspi|freedom/i.test(w.name) ? "card" : "cash", acol(w.name), aname(w.name), w.balance)).join("")}</div></div>
+      ${ed ? `<p class="note" style="text-align:center;margin:10px 0">Тяните кошелёк 7PLAY вниз на свой, это дивиденды</p>
+      <div class="card"><div class="dt"><span>Мои кошельки</span></div><div class="cells">${own().map((w) => cell(`data-wal="${w.id}" data-drop="w:${w.id}"`, w.in_total ? "card" : "save", wcol(w), w.name, +w.balance)).join("")}</div></div>` : '<p class="note" style="text-align:center;margin:10px 0">Только просмотр</p>'}
       ${H("Дивиденды", old ? undefined : f(reg))}${old ? '<div class="card empty">Здесь видны последние три месяца. Более ранние смотрите в реестре.</div>' : `${gap ? `<div class="card pad" style="margin-bottom:12px"><b>${gap > 0 ? `В реестре не хватает ${f(gap)}` : `В бюджете не хватает ${f(-gap)}`}</b><div class="f" style="margin-top:4px">Доход от 7PLAY в бюджете ${f(app)}, в реестре ${f(reg)}</div></div>` : ""}<div class="card">${d.map((x) => row({ i: aic(x.account), a: x.amount > 0 ? "Вложено в бизнес" : aname(x.account), s: x.note, v: f(Math.abs(x.amount)), c: x.amount > 0 ? "mut" : "", vs: dName(x.day) })).join("") || '<div class="empty">За этот месяц записей нет.</div>'}</div>`}`;
   },
   home() {
@@ -211,7 +211,7 @@ const V = {
 function draw() {
   $("mon").innerHTML = `${MON[+month.slice(5, 7) - 1]} <small>${month.slice(0, 4)}</small>`;
   $("nav").innerHTML = TABS.map((t) => t[0] ? `<button data-tab="${t[0]}"${t[0] === tab ? ' aria-current="page"' : ""}>${svg(t[2])}${t[1]}</button>` : `<button class="add" data-add="1" aria-label="Новая запись"${S ? "" : " disabled"}>${svg("plus")}</button>`).join("");
-  $("seg").innerHTML = S && tab !== "plan" ? `<div class="seg">${[["", "Семья"], ...S.people.map((p) => [p.id, p.name]), ...(S.biz && tab === "home" ? [["biz", "7PLAY"]] : [])].map((p) => `<button data-who="${p[0]}" aria-pressed="${who === p[0]}">${esc(p[1])}</button>`).join("")}</div>` : "";
+  $("seg").innerHTML = S && tab !== "plan" ? `<div class="seg">${[[S.me, nameOf(S.me)], ["", "Семья"], ...S.people.filter((p) => p.id !== S.me).map((p) => [p.id, p.name]), ...(S.biz && tab === "home" ? [["biz", "7PLAY"]] : [])].map((p) => `<button data-who="${p[0]}" aria-pressed="${who === p[0]}">${esc(p[1])}</button>`).join("")}</div>` : "";
   if (S) $("main").innerHTML = who === "biz" ? V.biz() : V[tab]();
 }
 /* Шторка */
@@ -356,7 +356,7 @@ async function loadBiz() {
 }
 function bizSheet(n) {
   const w = B.wallets.find((x) => x.name === n);
-  open(`${aic(n)}${esc(aname(n))}`, `<div class="card pad"><div class="f">Остаток по реестру</div><div class="n hero ${w.balance < 0 ? "red" : ""}" style="font-size:40px;margin:4px 0 0">${w.balance === null ? "нет данных" : `${numH(w.balance)} <span>₸</span>`}</div></div>${H("Вывести дивиденды на")}<div class="card">${own().map((o) => row({ at: `data-pay="b:${esc(n)}|w:${o.id}"`, i: wic(o), a: o.name, v: f(o.balance) })).join("")}</div>`);
+  open(`${aic(n)}${esc(aname(n))}`, `<div class="card pad"><div class="f">Остаток по реестру</div><div class="n hero ${w.balance < 0 ? "red" : ""}" style="font-size:40px;margin:4px 0 0">${w.balance === null ? "нет данных" : `${numH(w.balance)} <span>₸</span>`}</div></div>${S.biz !== "edit" ? "" : H("Вывести дивиденды на") + `<div class="card">${own().map((o) => row({ at: `data-pay="b:${esc(n)}|w:${o.id}"`, i: wic(o), a: o.name, v: f(o.balance) })).join("")}</div>`}`);
 }
 async function del(id, force) {
   const go = async () => { let ok = false; try { const [s] = await call({ action: "del", id: +id, force }); if (s === 409) return del(id, true); ok = s === 200; } catch {} if (ok) { tap("success"); close(); load(); } else if ($("err")) $("err").textContent = "Не удалилось. Попробуйте ещё раз."; };
@@ -371,13 +371,13 @@ async function load(fresh) {
     const [s, j] = await call({}); if (n !== req) return;
     if (s === 401) fail("Нужно войти заново", "Закройте приложение и откройте снова из бота.");
     else if (s === 403) fail("Нет доступа", "Сначала войдите в бот по личной ссылке.");
-    else if (s !== 200) throw 0; else { S = j; if (!S.biz && who === "biz") who = ""; draw(); if (who === "biz" && fresh !== true) loadBiz(); }
+    else if (s !== 200) throw 0; else { S = j; if (who === null || !S.biz && who === "biz") who = S.me; draw(); if (who === "biz" && fresh !== true) loadBiz(); }
   } catch { if (n === req) fail("Нет связи", "Проверьте интернет и попробуйте снова.", true); }
 }
 const go = (n) => { month = step(month, n); tap(); load(); };
 $("prev").onclick = () => go(-1); $("next").onclick = () => go(1);
 document.addEventListener("click", (e) => { const b = e.target.closest("button"), d = b?.dataset; if (!d) return;
-  if (d.tab) { if (tab !== d.tab) tap(); tab = d.tab; if (who === "biz") who = ""; q = ""; draw(); scrollTo(0, 0); }
+  if (d.tab) { if (tab !== d.tab) tap(); tab = d.tab; if (who === "biz") who = S.me; q = ""; draw(); scrollTo(0, 0); }
   else if (d.who !== undefined) { who = d.who; tap(); if (who === "biz") { if (B === "err") B = null; loadBiz(); } draw(); }
   else if (d.bagain) { B = null; draw(); loadBiz(); } else if (d.bw) bizSheet(d.bw); else if (d.pay) quick(...d.pay.split("|"));
   else if (d.fold) { hid = !hid; try { localStorage.setItem("fb_income_hidden", hid ? "1" : "0"); } catch {} tap(); draw(); document.querySelector("[data-fold]")?.focus({ preventScroll: true }); } else if (d.addw) addSheet(+d.addw); else if (d.wal) walSheet(d.wal); else if (d.cat) catSheet(d.cat); else if (d.op) opSheet(d.op); else if (d.add) addSheet(); else if (d.close) close();
