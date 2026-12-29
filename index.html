@@ -125,7 +125,7 @@ const COL = { rent: "#5856d6", credit: "#8e6e53", swim: "#0a84c1", bills: "#c777
 const col = (id) => COL[id] ?? "#6e6e76", ic = (k, c) => `<span class="ic" style="--c:${c}">${svg(k)}</span>`, cic = (id) => ic(id === "gift_in" ? "gifts" : id, col(id));
 const wcol = (w) => /kaspi/i.test(w.name) ? "#d9382b" : /freedom/i.test(w.name) ? "#2b8a3e" : /halyk/i.test(w.name) ? "#0b7a5c" : /отбасы/i.test(w.name) ? "#b58100" : "#0a6fd6", wic = (w) => ic(w.in_total ? "card" : "save", wcol(w));
 const TABS = [["home", "Панель", "overview"], ["ops", "История", "hist"], ["", "", ""], ["rep", "Отчёт", "rep"], ["plan", "Планы", "plan"]];
-let tab = "home", who = "", q = "", hid = false, S = null, month = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 7) + "-01", req = 0;
+let tab = "home", who = "", q = "", hid = false, S = null, B = null, month = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 7) + "-01", req = 0;
 try { hid = localStorage.getItem("fb_income_hidden") === "1"; } catch {}
 const tap = (k = "sel") => { try { k === "sel" ? tg.HapticFeedback.selectionChanged() : tg.HapticFeedback.notificationOccurred(k); } catch {} };
 
@@ -149,7 +149,20 @@ const opRow = (o) => { const inc = o.type === "income", t = o.type;
 const byDay = (a) => { const d = a.reduce((r, o) => ((r[o.day] ??= []).push(o), r), {});
   return Object.keys(d).map((k) => { const t = sum(d[k], (o) => o.type === "expense" ? o.amount : 0), nm = k === S.today ? "Сегодня" : k === back(S.today, 1) ? "Вчера" : `${dName(k)}, ${WD[new Date(k + "T00:00Z").getUTCDay()]}`; return `<div class="dh"><span>${nm}</span><span>${t ? f(t) : ""}</span></div><div class="card">${d[k].map(opRow).join("")}</div>`; }).join(""); };
 
+/* Кошельки бизнеса: остатки и дивиденды приходят из реестра */
+const acol = (n) => /kaspi/i.test(n) ? "#d9382b" : /freedom/i.test(n) ? "#2b8a3e" : /кошел/i.test(n) ? "#374a67" : "#8e6e53", aname = (n) => ({ "Наличные-2": "Наличные 2", "Кошелек": "Сейф" })[n] ?? n, aic = (n) => ic(/kaspi|freedom/i.test(n) ? "card" : "cash", acol(n));
+const own = () => S.wallets.filter((w) => w.who === S.me).sort((a, b) => b.in_total - a.in_total);
 const V = {
+  biz() {
+    if (!B) return [150, 170, 220].map((h) => `<div class="sk" style="height:${h}px"></div>`).join("");
+    if (B === "err") return `<div class="card empty"><b>Реестр не ответил</b>Личный бюджет работает как обычно.<button class="btn" data-bagain="1" style="margin-top:20px">Повторить</button></div>`;
+    const cell = (at, i, c, n, v) => `<button class="cell" ${at}><span class="ring no" style="--c:${c}"><span><span>${svg(i)}</span></span></span><span class="cn">${esc(n)}</span><span class="n ${v < 0 ? "red" : ""}">${v === null ? "нет данных" : num(v)}</span></button>`;
+    const d = B.dividends.filter((x) => x.day.slice(0, 7) === month.slice(0, 7)).sort((a, b) => a.day < b.day ? 1 : -1), reg = -sum(d, (x) => x.amount), app = sum(S.ops.filter((o) => o.who === S.me && o.cat === "salary"), (o) => o.amount), gap = Math.round(app - reg), old = month < back(S.today, 70).slice(0, 7) + "-01";
+    return `<div class="card"><div class="dt"><span>Кошельки 7PLAY <span class="n">${f(sum(B.wallets, (w) => w.balance ?? 0))}</span></span></div><div class="rail two2">${B.wallets.map((w) => cell(`data-bw="${esc(w.name)}" data-src="b:${esc(w.name)}"`, /kaspi|freedom/i.test(w.name) ? "card" : "cash", acol(w.name), aname(w.name), w.balance)).join("")}</div></div>
+      <p class="note" style="text-align:center;margin:10px 0">Тяните кошелёк 7PLAY вниз на свой, это дивиденды</p>
+      <div class="card"><div class="dt"><span>Мои кошельки</span></div><div class="cells">${own().map((w) => cell(`data-wal="${w.id}" data-drop="w:${w.id}"`, w.in_total ? "card" : "save", wcol(w), w.name, +w.balance)).join("")}</div></div>
+      ${H("Дивиденды", old ? undefined : f(reg))}${old ? '<div class="card empty">Здесь видны последние три месяца. Более ранние смотрите в реестре.</div>' : `${gap ? `<div class="card pad" style="margin-bottom:12px"><b>${gap > 0 ? `В реестре не хватает ${f(gap)}` : `В бюджете не хватает ${f(-gap)}`}</b><div class="f" style="margin-top:4px">Доход от 7PLAY в бюджете ${f(app)}, в реестре ${f(reg)}</div></div>` : ""}<div class="card">${d.map((x) => row({ i: aic(x.account), a: aname(x.account), s: x.note, v: f(-x.amount), vs: dName(x.day) })).join("") || '<div class="empty">За этот месяц записей нет.</div>'}</div>`}`;
+  },
   home() {
     const leaf = mine().reduce((r, o) => { if (o.cat) r[o.cat] = (r[o.cat] ?? 0) + +o.amount; return r; }, {}), e = facts("expense"), out = sum(Object.values(e), (x) => x), inc = sum(Object.values(facts("income")), (x) => x);
     const live = S.cats.filter((c) => c.grp === "living"), left = sum(live, (c) => c.remaining), plan = sum(live, (c) => c.plan), n = lastDay(), day = +S.today.slice(8), days = n - day + 1, p = (plan - left) / plan * 100;
@@ -198,8 +211,8 @@ const V = {
 function draw() {
   $("mon").innerHTML = `${MON[+month.slice(5, 7) - 1]} <small>${month.slice(0, 4)}</small>`;
   $("nav").innerHTML = TABS.map((t) => t[0] ? `<button data-tab="${t[0]}"${t[0] === tab ? ' aria-current="page"' : ""}>${svg(t[2])}${t[1]}</button>` : `<button class="add" data-add="1" aria-label="Новая запись"${S ? "" : " disabled"}>${svg("plus")}</button>`).join("");
-  $("seg").innerHTML = S && tab !== "plan" ? `<div class="seg">${[["", "Семья"], ...S.people.map((p) => [p.id, p.name])].map((p) => `<button data-who="${p[0]}" aria-pressed="${who === p[0]}">${esc(p[1])}</button>`).join("")}</div>` : "";
-  if (S) $("main").innerHTML = V[tab]();
+  $("seg").innerHTML = S && tab !== "plan" ? `<div class="seg">${[["", "Семья"], ...S.people.map((p) => [p.id, p.name]), ...(S.biz && tab === "home" ? [["biz", "7PLAY"]] : [])].map((p) => `<button data-who="${p[0]}" aria-pressed="${who === p[0]}">${esc(p[1])}</button>`).join("")}</div>` : "";
+  if (S) $("main").innerHTML = who === "biz" ? V.biz() : V[tab]();
 }
 /* Шторка */
 let F = null, from = null, gone = 0;
@@ -247,10 +260,11 @@ function picks() {
 function quick(src, dst) {
   const [a, x] = src.split(":"), [b, y] = dst.split(":"), wal = (i) => S.wallets.find((w) => w.id === +i), base = { quick: true, amt: "", day: S.today, key: crypto.randomUUID(), hit: dst };
   let L, R, opts = [];
-  if (a === "i") { F = { ...base, type: "income", cat: x, wallet: +y }; L = [cic(x), cat(x).name]; R = [wic(wal(y)), wal(y).name]; }
+  if (a === "b") { F = { ...base, type: "div", account: x, wallet: +y }; L = [aic(x), aname(x)]; R = [wic(wal(y)), wal(y).name]; }
+  else if (a === "i") { F = { ...base, type: "income", cat: x, wallet: +y }; L = [cic(x), cat(x).name]; R = [wic(wal(y)), wal(y).name]; }
   else if (b === "c") { F = { ...base, type: "expense", cat: y, wallet: +x }; L = [wic(wal(x)), wal(x).name]; R = [cic(y), cat(y).name]; }
   else { opts = S.goals.filter((g) => g.wallet_id === +y); L = [wic(wal(x)), wal(x).name]; R = [wic(wal(y)), wal(y).name]; F = opts.length ? { ...base, type: "saving", goal: opts.length === 1 ? opts[0].id : "", wallet: +x } : { ...base, type: "transfer", to: +y, wallet: +x }; }
-  const t = { income: "Доход", expense: "Трата", transfer: "Перевод", saving: "Накопление" }[F.type];
+  const t = { income: "Доход", expense: "Трата", transfer: "Перевод", saving: "Накопление", div: "Дивиденды 7PLAY" }[F.type];
   open(t, `<div class="way">${L[0]}<span>${esc(L[1])}</span><span class="ar">${svg("right")}</span>${R[0]}<span>${esc(R[1])}</span></div><div class="n hero" id="qamt" aria-live="polite" style="text-align:center;font-size:48px;margin:10px 0 0"></div><div class="exp n" id="exp"></div><div id="subs"></div>
     ${opts.length > 1 ? `<div class="chips" style="margin:10px 0">${opts.map((g) => `<button data-fg="${g.id}">${esc(g.name)}</button>`).join("")}</div>` : ""}<div class="chips" style="margin-top:8px">${[[S.today, "Сегодня"], [back(S.today, 1), "Вчера"], [back(S.today, 2), "Позавчера"]].map((d) => `<button data-fd="${d[0]}">${d[1]}</button>`).join("")}<button class="new" data-shown="1">Описание</button></div>
     <input class="inp" id="note" hidden maxlength="100" autocomplete="off" placeholder="Описание" aria-label="Описание" style="margin-top:8px"><div class="pad3">${["1", "2", "3", "x", "4", "5", "6", "÷", "7", "8", "9", "×", "000", "0", "−", "+"].map((k) => `<button class="n${/\d/.test(k) ? "" : " op"}" data-key="${k}"${k === "x" ? ` aria-label="Стереть">${svg("bksp")}` : `>${k}`}</button>`).join("")}</div><div class="ft"><p class="err" id="err" role="alert"></p><button class="btn" id="save" data-save="1">Сохранить</button></div>`);
@@ -280,7 +294,7 @@ async function subSave() {
   catch { if (F === x) $("err").textContent = "Подкатегория не сохранилась. Нажмите «Готово» ещё раз."; }
 }
 let D = null, skip = 0;
-const srcOf = (t) => t?.closest?.("[data-src]"), fits = (el) => { const d = el?.dataset.drop; return !!d && el !== D.s && (D.src[0] === "i" ? d[0] === "w" && S.wallets.find((w) => w.id === +d.slice(2))?.who === S.me : true); };
+const srcOf = (t) => t?.closest?.("[data-src]"), fits = (el) => { const d = el?.dataset.drop; return !!d && el !== D.s && (D.src[0] !== "w" ? d[0] === "w" && S.wallets.find((w) => w.id === +d.slice(2))?.who === S.me : true); };
 function lift() {
   if (!D || D.on) return; clearTimeout(D.t); D.on = true; tap();
   $("main").classList.add("drag"); D.s.classList.add("from"); document.querySelectorAll("[data-drop]").forEach((x) => fits(x) && x.classList.add("can"));
@@ -314,23 +328,41 @@ function form() {
   const set = (k, v) => document.querySelectorAll(`#sheet [data-${k}]`).forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-" + k) === String(v)));
   set("ft", F.type); set("fc", F.cat); set("fw", F.wallet); set("fd", F.day); set("fg", F.goal); set("fs", F.sub ?? "");
   if (F.quick) { const v = calc(F.amt); $("qamt").innerHTML = `${num(v)} <span>₸</span>`; $("qamt").classList.toggle("mut", !v); $("exp").textContent = OPS.test(F.amt) ? F.amt.replace(/\d+/g, (x) => num(+x)).replace(/[+−×÷]/g, " $& ") : ""; }
-  $("save").disabled = !amount() || (F.type === "saving" ? !F.goal : F.type === "transfer" ? !F.to : !F.cat) || F.busy;
+  if (F.type === "div") document.querySelectorAll("#sheet [data-key],#sheet [data-fd],#note").forEach((b) => { b.disabled = !!F.sent; });
+  $("save").disabled = !amount() || (F.type === "saving" ? !F.goal : F.type === "transfer" ? !F.to : F.type === "div" ? false : !F.cat) || F.busy;
 }
 const call = async (b) => { const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ initData: tg.initData, month, ...b }) }); return [r.status, await r.json().catch(() => ({}))]; };
 async function save() {
-  const x = F; x.busy = true; $("err").textContent = ""; $("save").textContent = "Сохраняю…"; form();
+  const x = F; if (x.type === "div") return saveDiv(x); x.busy = true; $("err").textContent = ""; $("save").textContent = "Сохраняю…"; form();
   let ok = false; try { const [s] = await call({ action: "add", type: x.type, amount: amount(), cat: x.cat, wallet: x.wallet, to: x.to, goal: x.goal, sub: x.sub ?? null, day: x.day, note: $("note").value.trim(), key: x.key }); ok = s === 200; } catch {}
   if (F !== x) return ok && load();
   x.busy = false;
   if (ok) { tap("success"); close(); month = x.day.slice(0, 7) + "-01"; await load(); const el = document.querySelector(`[data-drop="${x.hit ?? "c:" + x.cat}"]`); el?.classList.add("pop"); return; }
   tap("error"); $("save").textContent = "Сохранить"; $("err").textContent = "Не сохранилось. Проверьте интернет и нажмите ещё раз."; form();
 }
-async function del(id) {
-  const go = async () => { let ok = false; try { const [s] = await call({ action: "del", id: +id }); ok = s === 200; } catch {} if (ok) { tap("success"); close(); load(); } else if ($("err")) $("err").textContent = "Не удалилось. Попробуйте ещё раз."; };
-  try { tg.showConfirm("Удалить эту запись?", (y) => y && go()); } catch { $("err").textContent = "Обновите Telegram, чтобы удалять записи здесь."; }
+/* Дивиденды: сначала строка в реестре, потом доход. После первой отправки сумму не меняем, чтобы повтор был той же записью. */
+async function saveDiv(x) {
+  x.busy = x.sent = true; $("err").textContent = ""; $("save").textContent = "Записываю в реестр…"; form();
+  let s = 0, j = {}; try { [s, j] = await call({ action: "div", account: x.account, wallet: x.wallet, amount: amount(), day: x.day, note: $("note").value.trim(), key: x.key }); } catch {}
+  if (F !== x) { load(); return; }
+  x.busy = false;
+  if (s === 200) { tap("success"); close(); month = x.day.slice(0, 7) + "-01"; if (j.wallets) B = { wallets: j.wallets, dividends: j.dividends }; await load(!!j.wallets); document.querySelector(`[data-drop="${x.hit}"]`)?.classList.add("pop"); return; }
+  tap("error"); $("save").textContent = "Повторить"; $("err").textContent = "Реестр не ответил. Нажмите «Повторить», второй строки не будет."; form();
+}
+async function loadBiz() {
+  try { const [s, j] = await call({ action: "biz" }); if (s !== 200) throw 0; B = { wallets: j.wallets, dividends: j.dividends }; } catch { if (!B) B = "err"; }
+  if (who === "biz" && !D && S) draw();
+}
+function bizSheet(n) {
+  const w = B.wallets.find((x) => x.name === n);
+  open(`${aic(n)}${esc(aname(n))}`, `<div class="card pad"><div class="f">Остаток по реестру</div><div class="n hero ${w.balance < 0 ? "red" : ""}" style="font-size:40px;margin:4px 0 0">${w.balance === null ? "нет данных" : `${num(w.balance)} <span>₸</span>`}</div></div>${H("Вывести дивиденды на")}<div class="card">${own().map((o) => row({ at: `data-pay="b:${esc(n)}|w:${o.id}"`, i: wic(o), a: o.name, v: f(o.balance) })).join("")}</div>`);
+}
+async function del(id, force) {
+  const go = async () => { let ok = false; try { const [s] = await call({ action: "del", id: +id, force }); if (s === 409) return del(id, true); ok = s === 200; } catch {} if (ok) { tap("success"); close(); load(); } else if ($("err")) $("err").textContent = "Не удалилось. Попробуйте ещё раз."; };
+  try { tg.showConfirm(force ? "Это дивиденды: строка в реестре 7PLAY останется, её нужно удалить там самому. Удалить доход из бюджета?" : "Удалить эту запись?", (y) => y && go()); } catch { $("err").textContent = "Обновите Telegram, чтобы удалять записи здесь."; }
 }
 const fail = (h, t, again) => { S = null; draw(); $("main").innerHTML = `<div class="empty" style="padding-top:80px"><b>${h}</b>${t}${again ? '<button class="btn" data-again="1" style="margin-top:20px">Повторить</button>' : ""}</div>`; };
-async function load() {
+async function load(fresh) {
   draw();
   if (!tg?.initData) return fail("Откройте из Telegram", "Нажмите кнопку «Бюджет» в вашем боте.");
   const n = ++req; if (!S) $("main").innerHTML = [190, 84, 120, 220].map((h) => `<div class="sk" style="height:${h}px"></div>`).join("");
@@ -338,14 +370,15 @@ async function load() {
     const [s, j] = await call({}); if (n !== req) return;
     if (s === 401) fail("Нужно войти заново", "Закройте приложение и откройте снова из бота.");
     else if (s === 403) fail("Нет доступа", "Сначала войдите в бот по личной ссылке.");
-    else if (s !== 200) throw 0; else { S = j; draw(); }
+    else if (s !== 200) throw 0; else { S = j; if (!S.biz && who === "biz") who = ""; draw(); if (who === "biz" && fresh !== true) loadBiz(); }
   } catch { if (n === req) fail("Нет связи", "Проверьте интернет и попробуйте снова.", true); }
 }
 const go = (n) => { month = step(month, n); tap(); load(); };
 $("prev").onclick = () => go(-1); $("next").onclick = () => go(1);
 document.addEventListener("click", (e) => { const b = e.target.closest("button"), d = b?.dataset; if (!d) return;
-  if (d.tab) { if (tab !== d.tab) tap(); tab = d.tab; q = ""; draw(); scrollTo(0, 0); }
-  else if (d.who !== undefined) { who = d.who; tap(); draw(); }
+  if (d.tab) { if (tab !== d.tab) tap(); tab = d.tab; if (who === "biz") who = ""; q = ""; draw(); scrollTo(0, 0); }
+  else if (d.who !== undefined) { who = d.who; tap(); if (who === "biz") { if (B === "err") B = null; loadBiz(); } draw(); }
+  else if (d.bagain) { B = null; draw(); loadBiz(); } else if (d.bw) bizSheet(d.bw); else if (d.pay) quick(...d.pay.split("|"));
   else if (d.fold) { hid = !hid; try { localStorage.setItem("fb_income_hidden", hid ? "1" : "0"); } catch {} tap(); draw(); document.querySelector("[data-fold]")?.focus({ preventScroll: true }); } else if (d.addw) addSheet(+d.addw); else if (d.wal) walSheet(d.wal); else if (d.cat) catSheet(d.cat); else if (d.op) opSheet(d.op); else if (d.add) addSheet(); else if (d.close) close();
   else if (d.inc) { const a = mine().filter((o) => o.type === "income"); open("Доходы", byDay(a) || '<p class="empty">Доходов за месяц нет.</p>'); }
   else if (d.ft) { F.type = d.ft; F.cat = ""; F.sub = null; F.adding = false; tap(); picks(); subs(); form(); } else if (d.fc) { F.cat = d.fc; F.sub = null; F.adding = false; tap(); subs(); form(); } else if (d.fs !== undefined) { F.sub = d.fs ? +d.fs : null; tap(); form(); } else if (d.subnew) { F.adding = true; subs(); } else if (d.subok) subSave(); else if (d.shown) { b.hidden = true; $("note").hidden = false; $("note").focus(); } else if (d.fw) { F.wallet = +d.fw; tap(); form(); } else if (d.fd) { F.day = d.fd; tap(); form(); }
