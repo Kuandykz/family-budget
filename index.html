@@ -198,14 +198,16 @@ const V = {
   plan() {
     const fam = S.debts.filter((d) => d.by === "family"), biz = S.debts.filter((d) => d.by !== "family");
     const left = (e) => (+e.slice(0, 4) - +month.slice(0, 4)) * 12 + +e.slice(5, 7) - +month.slice(5, 7) + 1;
-    const debt = (i) => (d) => row({ i: ic(i ?? (/авто/i.test(d.name) ? "taxi" : /паркинг/i.test(d.name) ? "rent" : /налог/i.test(d.name) ? "interest" : /зал/i.test(d.name) ? "health" : "credit"), "#5f7382"), a: d.name, s: d.ends ? "до " + mGen(d.ends) : "каждый месяц", v: f(d.monthly), vs: d.ends ? `ещё ${left(d.ends)} ${plural(left(d.ends), "платёж", "платежа", "платежей")}` : "" });
-    const next = fam.filter((d) => d.ends).sort((a, b) => a.ends < b.ends ? -1 : 1)[0], kids = S.goals.filter((g) => g.owner !== "family");
+    const paid = (d) => d.balance - d.left >= 1, cnt = (d) => Math.ceil(d.left / d.monthly - .02), owe = (a) => sum(a.filter((d) => d.left != null), (d) => d.left);
+    const total = (a, t) => { const o = owe(a), b = sum(a.filter((d) => d.left != null), (d) => d.balance); return `<div class="card pad" style="margin-bottom:12px"><div class="f">${t}</div><div class="n" style="font-size:34px;font-weight:700;letter-spacing:-.02em;margin:4px 0 10px">${numH(o)} <span style="font-size:.62em">₸</span></div>${bar(b - o, b, "var(--green)")}<div class="f" style="margin-top:8px">Погашено ${f(b - o)} с 30 декабря 2026, платежи ${f(sum(a, (d) => d.monthly))} в месяц</div></div>`; };
+    const debt = (i) => (d) => row({ i: ic(i ?? (/авто/i.test(d.name) ? "taxi" : /паркинг/i.test(d.name) ? "rent" : /налог/i.test(d.name) ? "interest" : /зал/i.test(d.name) ? "health" : "credit"), "#5f7382"), a: d.name, s: !d.ends ? "каждый месяц" : !+d.monthly ? "одной суммой до " + mGen(d.ends) : "до " + mGen(d.ends) + (d.left == null || d.est ? "" : `, ещё ${cnt(d)} ${plural(cnt(d), "платёж", "платежа", "платежей")}`), v: f(d.left ?? d.monthly), vs: d.left == null || !+d.monthly ? "" : f(d.monthly) + " в месяц", extra: d.left == null ? "" : bar(d.balance - d.left, +d.balance, "var(--green)", "thin") + (paid(d) ? `<small>погашено ${f(d.balance - d.left)}${d.est ? ", по графику" : ""}</small>` : "") });
+    const next = fam.filter((d) => d.ends && +d.monthly).sort((a, b) => a.ends < b.ends ? -1 : 1)[0], kids = S.goals.filter((g) => g.owner !== "family");
     const goal = (g) => { const v = +(g.account ?? g.saved); return row({ i: ic(/ремонт/i.test(g.name) ? "repair" : /акци/i.test(g.name) ? "overview" : g.target ? "goal" : "save", /ремонт/i.test(g.name) ? "#a0622d" : "#0a6fd6"), a: g.name, s: g.target ? `цель ${f(g.target)}` : +g.monthly ? `план ${f(g.monthly)} в месяц` : "", v: f(v), extra: g.target ? bar(v, +g.target, "var(--blue)", "thin") : "" }); };
     return (next ? `<div class="card pad"><div class="f">После ${mGen(next.ends)} освободится</div><div class="n" style="font-size:34px;font-weight:700;letter-spacing:-.02em;margin:4px 0">${f(next.monthly)}</div><div class="f">каждый месяц, когда закроете «${esc(next.name)}»</div></div>` : "")
       + H("Цели") + `<div class="card">${S.goals.filter((g) => g.owner === "family").map(goal).join("")}</div>`
       + H("Деньги детей", f(kids[0]?.account ?? 0)) + `<div class="card">${kids.map((g) => row({ i: ic("kids", "#e0427a"), a: g.name, s: `план ${f(g.monthly)} в месяц`, v: f(g.now), vs: "за месяц" })).join("")}</div>`
-      + H("Платежи", f(sum(fam, (d) => d.monthly))) + `<div class="card">${fam.map(debt()).join("")}</div>`
-      + (biz.length ? H("Платит 7PLAY", f(sum(biz, (d) => d.monthly))) + `<div class="card">${biz.map(debt("pc")).join("")}</div>` : "");
+      + H("Долги семьи") + total(fam, "Осталось выплатить") + `<div class="card">${fam.map(debt()).join("")}</div>`
+      + (biz.length ? H("Долги бизнеса, платит 7PLAY") + total(biz, "Осталось выплатить") + `<div class="card">${biz.map(debt("pc")).join("")}</div>` : "");
   },
 };
 function draw() {
