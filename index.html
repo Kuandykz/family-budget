@@ -134,9 +134,16 @@ header{padding:8px 4px 8px}.acc{display:flex;align-items:center;gap:6px;min-heig
 .lnk{color:var(--blue);font-size:15px;font-weight:500;min-height:44px;padding:0 6px;white-space:nowrap;margin-left:auto}
 .strip{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:2px 12px 4px}.strip::-webkit-scrollbar{display:none}.strip button{flex:0 0 74px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;white-space:nowrap;letter-spacing:-.02em;color:var(--mut);padding:4px 0}.strip .ic{width:46px;height:46px}.strip .ic svg{width:24px;height:24px}.strip button[aria-pressed=true]{color:var(--ink);font-weight:600}.strip button[aria-pressed=true] .ic{box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--blue)}
 .qa{margin-top:2px}.ft2{display:grid;grid-template-columns:1fr auto;gap:8px}.ft2 .sec2{margin:0;padding:0 18px}.chips+.chips{margin-top:8px}
-.exp{height:auto;min-height:20px}.exp.red{color:var(--red);white-space:normal}.of{font-weight:400;font-size:13px}@media (max-width:359px){.of{display:none}}.chips .dd{display:flex;align-items:center;gap:6px}.chips .dd svg{width:16px;height:16px;color:var(--mut)}@media (max-height:700px){.pad3 button{min-height:46px}}
+.exp{height:auto;min-height:20px}.exp.red{color:var(--red);white-space:normal}.of{font-weight:400;font-size:13px}@media (max-width:359px){.of,.pl0{display:none}}.chips .dd{display:flex;align-items:center;gap:6px}.chips .dd svg{width:16px;height:16px;color:var(--mut)}@media (max-height:700px){.pad3 button{min-height:46px}}
 .ms{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px;color:var(--mut);white-space:nowrap}.ms b{color:var(--ink);font-weight:500}
 #main>.sec:first-child{margin-top:0}
+/* Кольцо: яркая часть ваша, бледная заплачена другим, серая свободна */
+.ring.arc{width:60px;height:60px;padding:4px;background:conic-gradient(var(--c) var(--a),color-mix(in srgb,var(--c) 45%,var(--track)) var(--a) var(--b),var(--track) var(--b))!important}
+.ring.arc.over{background:var(--red)!important}
+.ring.arc>span{width:52px;height:52px;padding:3px;border-radius:50%;background:var(--card)}.ring.arc>span>span{width:46px;height:46px;border-radius:50%;background:var(--c);color:#fff}
+.zero .ring.arc{opacity:1}.zero .ring.arc>span>span{background:color-mix(in srgb,var(--c) 24%,var(--card));color:var(--c)}
+.cell.has .n{margin-top:5px;line-height:1.15}.cell .lim{margin-top:1px;letter-spacing:-.02em}
+.cell.over .ring.arc{box-shadow:0 0 0 3px var(--blue)}
 .me2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.me2 b{display:block;font-size:18px;font-weight:600;margin-top:2px;white-space:nowrap;font-variant-numeric:tabular-nums}.mec{display:block;width:100%;text-align:left;padding:14px 16px}
 .pl{margin-top:12px}.pl .top{display:flex;justify-content:space-between;align-items:center;padding:4px 16px 0;min-height:44px}.pl .top{white-space:nowrap}.pl .top b{font-weight:600}.pl .top button{color:var(--blue);min-height:44px;padding-left:16px}.pl .row .l b{white-space:normal}.pl .row:nth-child(2)>.x{border-top:0}.gone{opacity:.5}
 </style></head><body>
@@ -233,7 +240,7 @@ function agendaSheet() {
 }
 function meCard(w) {
   const k = pocket(w), per = rowsOf(w).find((x) => isOwn(x.cat)), me = w === S.me, N = S.ten?.now; if (!k) return "";
-  return `<button class="card mec" data-mine="${w}"><span class="f">${k.left < 0 ? "Потратили больше плана на" : "Осталось до конца месяца"}</span><span class="n hero ${k.left < 0 ? "red" : ""}" style="display:block;margin:2px 0 10px;font-size:clamp(30px,10vw,40px);white-space:nowrap">${numH(Math.abs(k.left))} <span>₸</span></span>${bar(k.fact, k.plan, BLUE)}${me ? `<span class="ms">${per ? `<span>Личные <b class="${per.left < 0 ? "red" : ""}">${f(per.left)}</b></span>` : ""}${N && !stale() ? `<span>${N.today_left < 0 ? "Сегодня больше на" : "Сегодня до"} <b>${f(Math.abs(N.today_left))}</b></span>` : ""}</span>` : ""}</button>`;
+  return `<button class="card mec" data-mine="${w}"><span class="f">${k.left < 0 ? "Потратили больше плана на" : "Осталось до конца месяца"}</span><span class="n hero ${k.left < 0 ? "red" : ""}" style="display:block;margin:2px 0 10px;font-size:clamp(30px,10vw,40px);white-space:nowrap">${numH(Math.abs(k.left))} <span>₸</span></span>${bar(k.fact, k.plan, BLUE)}<span class="ms"><span class="pl0">из ${f(k.plan)}</span>${N && !stale() ? `<span>${N.today_left < 0 ? "Сегодня семья: больше на" : "Сегодня на семью"} <b>${f(Math.abs(N.today_left))}</b></span>` : ""}</span></button>`;
 }
 function mineSheet(w) {
   const a = rowsOf(w).filter((x) => w === S.me || !isOwn(x.cat));
@@ -291,9 +298,10 @@ const V = {
     const old = who || !plan ? "" : `<div class="card pad" style="padding:14px 16px"><div class="f">${left < 0 ? "Сверх лимита на жизнь" : "Осталось от лимита на жизнь"}</div><div class="n hero ${left < 0 ? "red" : ""}" style="margin:2px 0 10px;font-size:clamp(30px,10vw,40px);white-space:nowrap">${numH(Math.abs(left))} <span>₸</span></div><div class="bar" style="--c:${p > 100 ? "var(--red)" : BLUE}"><i style="width:${Math.min(100, p)}%"></i></div><div class="hf"><span>Потрачено ${f0(plan - left)}</span><span>из ${f0(plan)}</span></div></div>`;
     const hero = plan27 ? meCard(who) : tenOn ? tenCard(T, N) : old;
     const act = !who || who === S.me, now = isNow();
-    const cell = (o) => `<button class="cell ${o.v ? "" : "zero"}" ${o.at}><span class="ring ${o.p === undefined ? "no" : ""}" style="--c:${o.c}"><span><span>${svg(o.i)}</span></span></span><span class="cn">${esc(o.n)}</span><span class="n ${o.neg ? "red" : o.sv ? "sv" : ""}">${numH(o.v)}</span>${o.lim ? `<span class="lb">${bar(o.lim.fact, o.lim.plan, BLUE)}${o.lim.fact >= o.lim.plan * .7 ? `<span class="lim ${o.lim.left < 0 ? "red" : ""}">${o.lim.left < 0 ? "+" + num(-o.lim.left) : "ост. " + num(o.lim.left)}</span>` : ""}</span>` : ""}</button>`;
+    const cell = (o) => { const L = o.lim, over = L && L.left < 0, b = L ? Math.min(100, L.fact / L.plan * 100) : 0, a = L ? Math.min(b, o.v / L.plan * 100) : 0;
+      return `<button class="cell ${o.v ? "" : "zero"} ${L || o.ex ? "has" : ""}" ${o.at}><span class="ring ${L || o.ex ? "arc" : "no"}${over ? " over" : ""}" style="--c:${o.c};--a:${a}%;--b:${b}%"><span><span>${svg(o.i)}</span></span></span><span class="cn">${esc(o.n)}</span><span class="n ${o.neg || over ? "red" : o.sv ? "sv" : ""}">${numH(o.v)}</span>${L ? `<span class="lim">из ${num(L.plan)}</span>` : ""}</button>`; };
     // Нажатие открывает все расходы статьи, запись там же кнопкой или перетаскиванием кошелька.
-    const tile = (id) => { const h = id === "kids_hold", c = h ? null : cat(id); return cell({ at: `data-cat="${id}" data-drop="c:${h ? "kids" : id}"`, i: h ? "garden" : id, c: col(h ? "kids" : id), n: h ? "Сад, плав." : short(c), v: paid(id, who), lim: lim(id) }); };
+    const tile = (id) => { const h = id === "kids_hold", c = h ? null : cat(id); return cell({ at: `data-cat="${id}" data-drop="c:${h ? "kids" : id}"`, i: h ? "garden" : id, c: col(h ? "kids" : id), n: h ? "Сад, плав." : short(c), v: paid(id, who), lim: lim(id), ex: true }); };
     const ord = (w) => (w.who === S.me ? 0 : 2) + (w.in_total ? 0 : 1), ws = S.wallets.filter((w) => (!who || w.who === who) && (!wHid || w.in_total)).sort((a, b) => ord(a) - ord(b));
     const wcell = (w, i) => (!who && (!i || ws[i - 1].who !== w.who) ? `<span class="own">${esc(nameOf(w.who))}</span>` : "") + cell({ at: `data-wal="${w.id}" data-drop="w:${w.id}"${w.who === S.me ? ` data-src="w:${w.id}"` : ""}`, i: wico(w), c: wcol(w), n: wn(w.name), v: +w.balance, neg: +w.balance < 0, sv: !w.in_total });
     const inT = S.cats.filter((c) => c.kind === "income"), ex = S.cats.filter((c) => c.kind === "expense"), alien = (id) => who && isOwn(id) && id !== (who === "kuandyk" ? "own_k" : "own_n") || act && who && isOwn(id) && id !== (S.me === "kuandyk" ? "own_k" : "own_n");
