@@ -134,7 +134,7 @@ header{padding:8px 4px 8px}.acc{display:flex;align-items:center;gap:6px;min-heig
 .lnk{color:var(--blue);font-size:15px;font-weight:500;min-height:44px;padding:0 6px;white-space:nowrap;margin-left:auto}
 .strip{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:2px 12px 4px}.strip::-webkit-scrollbar{display:none}.strip button{flex:0 0 74px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;white-space:nowrap;letter-spacing:-.02em;color:var(--mut);padding:4px 0}.strip .ic{width:46px;height:46px}.strip .ic svg{width:24px;height:24px}.strip button[aria-pressed=true]{color:var(--ink);font-weight:600}.strip button[aria-pressed=true] .ic{box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--blue)}
 .qa{margin-top:2px}.ft2{display:grid;grid-template-columns:1fr auto;gap:8px}.ft2 .sec2{margin:0;padding:0 18px}.chips+.chips{margin-top:8px}
-.of{font-weight:400;font-size:13px}@media (max-width:359px){.of{display:none}}.chips .dd{display:flex;align-items:center;gap:6px}.chips .dd svg{width:16px;height:16px;color:var(--mut)}@media (max-height:700px){.pad3 button{min-height:46px}}
+.exp{height:auto;min-height:20px}.exp.red{color:var(--red);white-space:normal}.of{font-weight:400;font-size:13px}@media (max-width:359px){.of{display:none}}.chips .dd{display:flex;align-items:center;gap:6px}.chips .dd svg{width:16px;height:16px;color:var(--mut)}@media (max-height:700px){.pad3 button{min-height:46px}}
 .ms{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px;color:var(--mut);white-space:nowrap}.ms b{color:var(--ink);font-weight:500}
 #main>.sec:first-child{margin-top:0}
 .me2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.me2 b{display:block;font-size:18px;font-weight:600;margin-top:2px;white-space:nowrap;font-variant-numeric:tabular-nums}.mec{display:block;width:100%;text-align:left;padding:14px 16px}
@@ -388,11 +388,18 @@ function accSheet() {
 /* Новая запись */
 const mineW = () => S.wallets.filter((w) => w.who === S.me && w.in_total);
 // Кошелёк подставляем тот, с которого эту статью платили в прошлый раз.
-function usualW(id) { let w = null; try { w = JSON.parse(localStorage.getItem("fb_lastw") ?? "{}"); } catch {} const a = mineW(), g = (x) => a.find((z) => z.id === x); return (g(w?.[id]) ?? g(w?.all) ?? a.find((z) => z.is_default) ?? a[0])?.id; }
+function usualW(id) { let w = null; try { w = JSON.parse(localStorage.getItem("fb_lastw") ?? "{}"); } catch {} const all = mineW(), rich = all.filter((z) => +z.balance > 0), a = rich.length ? rich : all, g = (x) => a.find((z) => z.id === x); return (g(w?.[id]) ?? g(w?.all) ?? a.find((z) => z.is_default) ?? a[0])?.id; }
 function keepW(id, x) { try { const w = JSON.parse(localStorage.getItem("fb_lastw") ?? "{}"); w[id] = w.all = x; localStorage.setItem("fb_lastw", JSON.stringify(w)); } catch {} }
+// Не хватает денег на кошельке: запись не сохраняем, предлагаем кошельки, где хватает.
+const walOf = (id) => S.wallets.find((x) => x.id === id);
+function short2() {
+  const w = walOf(F?.wallet), v = amount(); if (!w || !v || !["expense", "transfer", "saving"].includes(F.type) || w.since && F.day <= w.since) return null;
+  const gap = Math.round((v - +w.balance) * 100) / 100; return gap > 0 ? { w, gap, ok: mineW().filter((x) => x.id !== w.id && x.id !== F.to && +x.balance >= v) } : null;
+}
+const wchip = (w) => `<button data-fw="${w.id}">${esc(wn(w.name))} <span class="mut" style="margin-left:5px">${num(Math.floor(w.balance))}</span></button>`;
 const opts = () => {
   const el = $("opt"); if (!el) return; const w = S.wallets.find((x) => x.id === F.wallet), dd = F.day === S.today ? "Сегодня" : F.day === back(S.today, 1) ? "Вчера" : dName(F.day);
-  el.innerHTML = F.pop === "w" ? mineW().map((w) => `<button data-fw="${w.id}">${esc(wn(w.name))}</button>`).join("") : F.pop === "d" ? days3()
+  const sh = short2(); el.innerHTML = sh && sh.ok.length && F.pop !== "d" ? sh.ok.map(wchip).join("") : F.pop === "w" ? mineW().map(wchip).join("") : F.pop === "d" ? days3()
     : `<button class="dd" data-pop="w" aria-label="Кошелёк">${esc(w ? wn(w.name) : "Кошелёк")}${svg("down")}</button><button class="dd" data-pop="d" aria-label="Дата">${dd}${svg("down")}</button>${$("note")?.hidden === false ? "" : '<button class="new" data-shown="1">Описание</button>'}${F.cat && !S.subs.some((x) => x.cat === F.cat) && !F.adding ? '<button class="new" data-subnew="1">+ Вид</button>' : ""}`;
 };
 const days3 = () => `${[[S.today, "Сегодня"], [back(S.today, 1), "Вчера"]].map((d) => `<button data-fd="${d[0]}">${d[1]}</button>`).join("")}<label class="odd" id="odd"><span>Другой день</span><input type="date" id="fdate" min="${back(S.today, 30)}" max="${S.today}" aria-label="Другой день"></label>`;
@@ -421,7 +428,7 @@ function quick(src, dst) {
   else { opts = S.goals.filter((g) => g.wallet_id === +y); L = [wic(wal(x)), wal(x).name]; R = [wic(wal(y)), wal(y).name]; F = opts.length ? { ...base, type: "saving", goal: opts.length === 1 ? opts[0].id : "", wallet: +x } : { ...base, type: "transfer", to: +y, wallet: +x }; }
   const t = { income: "Доход", expense: "Трата", transfer: "Перевод", saving: "Накопление", div: "Дивиденды 7PLAY" }[F.type];
   open(t, `<div class="way">${L[0]}<span>${esc(L[1])}</span><span class="ar">${svg("right")}</span>${R[0]}<span>${esc(R[1])}</span></div>${amtHtml}<div id="subs"></div>
-    ${opts.length > 1 ? `<div class="chips" style="margin:10px 0">${opts.map((g) => `<button data-fg="${g.id}">${esc(g.name)}</button>`).join("")}</div>` : ""}<div class="chips" style="margin-top:8px">${days3()}<button class="new" data-shown="1">Описание</button></div>${padHtml("Описание")}<div class="ft"><div class="eff" id="eff" hidden></div><p class="err" id="err" role="alert"></p><button class="btn" id="save" data-save="1">Сохранить</button></div>`);
+    ${opts.length > 1 ? `<div class="chips" style="margin:10px 0">${opts.map((g) => `<button data-fg="${g.id}">${esc(g.name)}</button>`).join("")}</div>` : ""}<div class="chips" style="margin-top:8px">${days3()}<button class="new" data-shown="1">Описание</button></div><div class="chips" id="fund" style="margin-top:8px" hidden></div>${padHtml("Описание")}<div class="ft"><div class="eff" id="eff" hidden></div><p class="err" id="err" role="alert"></p><button class="btn" id="save" data-save="1">Сохранить</button></div>`);
   subs(); form();
 }
 const OPS = /[+−×÷]/;
@@ -487,9 +494,12 @@ function form() {
   if (F.type === "div") document.querySelectorAll("#sheet [data-key],#sheet [data-fd],#note").forEach((b) => { b.disabled = !!F.sent; });
   if ($("again")) $("again").disabled = !amount() || !F.cat || F.busy;
   $("save").disabled = !amount() || (F.type === "saving" ? !F.goal : F.type === "transfer" ? !F.to : F.type === "div" ? false : !F.cat) || F.busy;
+  const sh = short2(); if (sh) { $("save").disabled = true; if ($("again")) $("again").disabled = true; }
+  const fu = $("fund"); if (fu) { fu.hidden = !sh?.ok.length; fu.innerHTML = sh ? sh.ok.map(wchip).join("") : ""; }
   const od = $("odd"); if (od) { const x = F.day < back(S.today, 1); od.classList.toggle("on", x); od.firstElementChild.textContent = x ? dName(F.day) : "Другой день"; }
   const nt = $("note"); if (nt && F.type !== "div") nt.placeholder = needNote() ? "Например: куртка Улану" : F.quick ? "Описание" : "Описание, если нужно";
   effect();
+  if (sh) { const e = $("exp"), none = !sh.ok.length; e.classList.add("red"); e.textContent = none ? `Такой суммы нет ни на одном счёте` : `На ${wn(sh.w.name)} не хватает ${f(sh.gap)}. Выберите счёт:`; } else if (F.type !== "expense") $("exp")?.classList.remove("red");
 }
 const call = async (b) => { const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ initData: tg.initData, month, ...b }) }); return [r.status, await r.json().catch(() => ({}))]; };
 /* Крупную трату без пояснения не записываем: потом не вспомнить, на что ушло */
@@ -497,19 +507,20 @@ const NOTE_FROM = 10000, CLEAR = ["groceries", "rent", "credit", "bills"];
 const needNote = () => F?.type === "expense" && F.cat && !isOwn(F.cat) && !F.sub && !CLEAR.includes(root(F.cat)) && amount() >= NOTE_FROM;
 async function save() {
   const x = F; if (x.type === "div") return saveDiv(x);
+  if (short2()) { tap("error"); return form(); }
   if (needNote() && $("note").value.trim().length < 2) {
     const n = $("note"); n.hidden = false; if (x.quick) { x.noted = true; document.querySelector("#sheet .pad3").hidden = true; }
     $("err").textContent = `От ${f0(NOTE_FROM)} напишите, на что потратили.`; n.focus(); n.scrollIntoView({ block: "center" }); tap("warning"); return;
   }
   if (x.quick && x.stop && !x.sure) { x.sure = true; $("err").textContent = ""; document.querySelector("#sheet .pad3").hidden = true; form(); $("save").textContent = "Всё равно записать"; tap("warning"); return; } x.busy = true; $("err").textContent = ""; $("save").textContent = "Сохраняю…"; form();
-  let ok = false; try { const [s] = await call({ action: "add", type: x.type, amount: amount(), cat: x.cat, wallet: x.wallet, to: x.to, goal: x.goal, sub: x.sub ?? null, day: x.day, note: $("note").value.trim(), key: x.key }); ok = s === 200; } catch {}
+  let ok = false, poor = false; try { const [s] = await call({ action: "add", type: x.type, amount: amount(), cat: x.cat, wallet: x.wallet, to: x.to, goal: x.goal, sub: x.sub ?? null, day: x.day, note: $("note").value.trim(), key: x.key }); ok = s === 200; poor = s === 402; } catch {}
   if (F !== x) return ok && load();
   x.busy = false;
   if (ok && x.wish) try { await wcall({ action: "set", id: x.wish, to: "bought" }); } catch {}
   if (ok && x.type === "expense") keepW(x.cat, x.wallet);
   if (ok && x.more) { tap("success"); month = x.day.slice(0, 7) + "-01"; addSheet(x.wallet, null, { day: x.day, type: x.type }); $("exp").textContent = "Записал " + f(calc(x.amt)) + ", пишите следующую"; load(); return; }
   if (ok) { tap("success"); close(); month = x.day.slice(0, 7) + "-01"; await load(); const el = document.querySelector(`[data-drop="${x.hit ?? "c:" + x.cat}"]`); el?.classList.add("pop"); return; }
-  tap("error"); $("save").textContent = "Сохранить"; $("err").textContent = "Не сохранилось. Проверьте интернет и нажмите ещё раз."; form();
+  tap("error"); $("save").textContent = "Сохранить"; $("err").textContent = poor ? "На счёте не хватает денег. Закройте и откройте запись заново, остаток обновится." : "Не сохранилось. Проверьте интернет и нажмите ещё раз."; form();
 }
 /* Дивиденды: сначала строка в реестре, потом доход. После первой отправки сумму не меняем, чтобы повтор был той же записью. */
 async function saveDiv(x) {
@@ -550,7 +561,7 @@ document.addEventListener("click", (e) => { const b = e.target.closest("button")
   if (d.acc) accSheet(); else if (d.theme) { light = !light; try { localStorage.setItem("fb_light", light ? "1" : "0"); } catch {} tap(); theme(); accSheet(); } else if (d.tab) { if (tab !== d.tab) tap(); tab = d.tab; if (who === "biz") who = S.me; q = ""; draw(); scrollTo(0, 0); }
   else if (d.who !== undefined) { who = d.who; tap(); close(); scrollTo(0, 0); if (who === "biz") { if (B === "err") B = null; loadBiz(); } draw(); }
   else if (d.bagain) { B = null; draw(); loadBiz(); } else if (d.bw) bizSheet(d.bw); else if (d.pay) quick(...d.pay.split("|"));
-  else if (d.fold) { if (d.fold === "must") { mHid = !(mHid ?? who === "nuriya"); try { localStorage.setItem("fb_must_hidden", mHid ? "1" : "0"); } catch {} tap(); draw(); return; } const w = d.fold === "wal"; if (w) wHid = !wHid; else hid = !hid; try { localStorage.setItem(w ? "fb_wal_hidden" : "fb_income_hidden", (w ? wHid : hid) ? "1" : "0"); } catch {} tap(); draw(); document.querySelector(`[data-fold=${d.fold}]`)?.focus({ preventScroll: true }); } else if (d.ten) tenSheet(); else if (d.agenda) agendaSheet(); else if (d.mine) mineSheet(d.mine); else if (d.dep) { const x = depLeft(S.me), w = S.wallets.filter((w) => w.who === S.me && w.in_total); quick(`w:${(w.find((z) => z.is_default) ?? w[0]).id}`, `w:${x.wallet}`); F.amt = String(x.left); form(); } else if (d.wish) wishSheet(d.wish); else if (d.wset) { b.disabled = true; const [to, id] = d.wset.split(":"); wishDo({ action: "set", id: +id, to }).then((ok) => { if (!ok) b.disabled = false; }); } else if (d.wbuy) { const w = S.wishes.find((x) => x.id === +d.wbuy); addSheet(null, w.cat || null); F.wish = w.id; F.amt = String(Math.round(+w.amount)); $("note").value = w.name; $("note").hidden = false; subs(); form(); } else if (d.wadd) { const n = $("wn").value.trim(), a = +$("wa").value.replace(/[^\d,]/g, "").replace(",", "."); if (!n || !a) { $("err").textContent = "Напишите, что хотите купить и цену."; return; } b.disabled = true; wishDo({ action: "add", name: n, amount: a }).then((ok) => { if (!ok) b.disabled = false; }); } else if (d.pause) { b.disabled = true; wishDo({ action: "add", name: $("note")?.value.trim() || cat(F.cat).name, amount: amount(), cat: root(F.cat) }, () => { tab = "plan"; draw(); scrollTo(0, 0); }).then((ok) => { if (!ok) b.disabled = false; }); } else if (d.addw) addSheet(+d.addw); else if (d.wal) walSheet(d.wal); else if (d.tap) addSheet(null, d.tap); else if (d.cat) catSheet(d.cat); else if (d.op) opSheet(d.op); else if (d.add) addSheet(); else if (d.close) close();
+  else if (d.fold) { if (d.fold === "must") { mHid = !(mHid ?? who === "nuriya"); try { localStorage.setItem("fb_must_hidden", mHid ? "1" : "0"); } catch {} tap(); draw(); return; } const w = d.fold === "wal"; if (w) wHid = !wHid; else hid = !hid; try { localStorage.setItem(w ? "fb_wal_hidden" : "fb_income_hidden", (w ? wHid : hid) ? "1" : "0"); } catch {} tap(); draw(); document.querySelector(`[data-fold=${d.fold}]`)?.focus({ preventScroll: true }); } else if (d.ten) tenSheet(); else if (d.agenda) agendaSheet(); else if (d.mine) mineSheet(d.mine); else if (d.dep) { const x = depLeft(S.me), w = S.wallets.filter((w) => w.who === S.me && w.in_total); quick(`w:${(w.find((z) => z.is_default && +z.balance >= x.left) ?? w.find((z) => +z.balance >= x.left) ?? w.find((z) => z.is_default) ?? w[0]).id}`, `w:${x.wallet}`); F.amt = String(x.left); form(); } else if (d.wish) wishSheet(d.wish); else if (d.wset) { b.disabled = true; const [to, id] = d.wset.split(":"); wishDo({ action: "set", id: +id, to }).then((ok) => { if (!ok) b.disabled = false; }); } else if (d.wbuy) { const w = S.wishes.find((x) => x.id === +d.wbuy); addSheet(null, w.cat || null); F.wish = w.id; F.amt = String(Math.round(+w.amount)); $("note").value = w.name; $("note").hidden = false; subs(); form(); } else if (d.wadd) { const n = $("wn").value.trim(), a = +$("wa").value.replace(/[^\d,]/g, "").replace(",", "."); if (!n || !a) { $("err").textContent = "Напишите, что хотите купить и цену."; return; } b.disabled = true; wishDo({ action: "add", name: n, amount: a }).then((ok) => { if (!ok) b.disabled = false; }); } else if (d.pause) { b.disabled = true; wishDo({ action: "add", name: $("note")?.value.trim() || cat(F.cat).name, amount: amount(), cat: root(F.cat) }, () => { tab = "plan"; draw(); scrollTo(0, 0); }).then((ok) => { if (!ok) b.disabled = false; }); } else if (d.addw) addSheet(+d.addw); else if (d.wal) walSheet(d.wal); else if (d.tap) addSheet(null, d.tap); else if (d.cat) catSheet(d.cat); else if (d.op) opSheet(d.op); else if (d.add) addSheet(); else if (d.close) close();
   else if (d.inc) { const a = mine().filter((o) => o.type === "income"); open("Доходы", byDay(a) || '<p class="empty">Доходов за месяц нет.</p>'); }
   else if (d.ft) { const keep = F.amt, day = F.day; tap(); addSheet(null, null, { type: d.ft, day }); F.amt = keep; form(); } else if (d.fc) { F.cat = d.fc; F.hit = "c:" + d.fc; if (!F.fixedW && F.type === "expense") F.wallet = usualW(d.fc); F.sub = null; F.adding = false; tap(); subs(); form(); } else if (d.fs !== undefined) { F.sub = d.fs ? +d.fs : null; tap(); form(); } else if (d.subnew) { F.adding = true; subs(); opts(); } else if (d.subok) subSave(); else if (d.shown) { b.hidden = true; $("note").hidden = false; $("note").focus(); } else if (d.fw) { F.wallet = +d.fw; F.fixedW = true; F.pop = null; tap(); form(); } else if (d.pop) { F.pop = d.pop; tap(); form(); } else if (d.fd) { F.day = d.fd; F.pop = null; tap(); form(); }
   else if (d.fg) { F.goal = d.fg; tap(); form(); } else if (d.key) { if (F.sure || F.noted) { F.sure = F.noted = false; document.querySelector("#sheet .pad3").hidden = false; $("save").textContent = "Сохранить"; } press(d.key); tap(); form(); } else if (d.save) { F.more = d.save === "2"; save(); } else if (d.del) del(d.del); else if (d.again) load(); });
