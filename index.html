@@ -302,10 +302,10 @@ const V = {
     const must = [...ex.filter((c) => c.grp === "fixed" && (+c.plan || +c.fact)).map((c) => c.category_id), ...(S.cats.some((c) => c.kind === "hold") ? ["kids_hold"] : [])], mF = sum(must, (id) => paid(id, who)), mP = sum(must, (id) => lim(id)?.plan ?? 0);
     const sec = (k, t, v, h) => `<button class="sec" data-fold="${k}" aria-expanded="${!h}"><span class="chev">${svg("down")}</span><span>${t}</span><span class="n">${v}</span></button>`;
     const mh = mHid ?? who === "nuriya";
-    return hero + `<div class="sec"><span>На жизнь</span><span class="n">${f(sum(live2, (id) => paid(id, who)))}</span></div><div class="card cells">${live2.map(tile).join("")}</div>`
-      + (must.length ? sec("must", "Обязательные", `${f0(mF)}${mP && who !== "nuriya" ? ` <span class="mut of">из ${f0(mP)}</span>` : ""}`, mh) + (mh ? "" : `<div class="card cells">${must.map(tile).join("")}</div>`) : "")
-      + sec("wal", "Кошельки", f(sum(ws.filter((w) => w.in_total), (w) => w.balance)), wHid) + `<div class="card cells">${ws.map(wcell).join("")}</div>`
-      + sec("inc", "Доходы", f(inc), hid) + (hid ? "" : `<div class="card cells">${inT.map((c) => cell({ at: `data-cat="${c.category_id}"${act ? ` data-src="i:${c.category_id}"` : ""}`, i: c.category_id === "gift_in" ? "gifts" : c.category_id, c: col(c.category_id), n: short(c), v: sum(mine().filter((o) => o.type === "income" && root(o.cat) === c.category_id), (o) => o.amount) })).join("")}</div>`);
+    return hero + sec("inc", "Доходы", f(inc), hid) + (hid ? "" : `<div class="card cells">${inT.map((c) => cell({ at: `data-cat="${c.category_id}"${act ? ` data-src="i:${c.category_id}"` : ""}`, i: c.category_id === "gift_in" ? "gifts" : c.category_id, c: col(c.category_id), n: short(c), v: sum(mine().filter((o) => o.type === "income" && root(o.cat) === c.category_id), (o) => o.amount) })).join("")}</div>`)
+      + `<div class="dock${wHid && who ? " fix" : ""}">` + sec("wal", "Кошельки", f(sum(ws.filter((w) => w.in_total), (w) => w.balance)), wHid) + `<div class="card cells">${ws.map(wcell).join("")}</div>` + "</div>"
+      + `<div class="sec"><span>На жизнь</span><span class="n">${f(sum(live2, (id) => paid(id, who)))}</span></div><div class="card cells">${live2.map(tile).join("")}</div>`
+      + (must.length ? sec("must", "Обязательные", `${f0(mF)}${mP && who !== "nuriya" ? ` <span class="mut of">из ${f0(mP)}</span>` : ""}`, mh) + (mh ? "" : `<div class="card cells">${must.map(tile).join("")}</div>`) : "");
   },
   ops() {
     const s = q.trim().toLowerCase(), a = mine().filter((o) => !s || [o.note, o.sub, cat(o.cat)?.name, o.goal, o.wallet, (+o.amount).toFixed(2).replace(".00", "").replace(".", ",")].join(" ").toLowerCase().includes(s));
