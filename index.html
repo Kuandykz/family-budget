@@ -135,6 +135,7 @@ header{padding:8px 4px 8px}.acc{display:flex;align-items:center;gap:6px;min-heig
 .strip{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:2px 12px 4px}.strip::-webkit-scrollbar{display:none}.strip button{flex:0 0 74px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;white-space:nowrap;letter-spacing:-.02em;color:var(--mut);padding:4px 0}.strip .ic{width:46px;height:46px}.strip .ic svg{width:24px;height:24px}.strip button[aria-pressed=true]{color:var(--ink);font-weight:600}.strip button[aria-pressed=true] .ic{box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--blue)}
 .qa{margin-top:2px}.ft2{display:grid;grid-template-columns:1fr auto;gap:8px}.ft2 .sec2{margin:0;padding:0 18px}.chips+.chips{margin-top:8px}
 .exp{height:auto;min-height:20px}.exp.red{color:var(--red);white-space:normal}.of{font-weight:400;font-size:13px}@media (max-width:359px){.of,.pl0{display:none}}.chips .dd{display:flex;align-items:center;gap:6px}.chips .dd svg{width:16px;height:16px;color:var(--mut)}@media (max-height:700px){.pad3 button{min-height:46px}}
+.mel{display:block;width:100%;text-align:left;padding:8px 4px 12px;min-height:44px}.mlr{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:9px;font-size:15px;color:var(--mut);white-space:nowrap}.mlr b{color:var(--ink);font-size:18px;font-weight:600}.mlr b.red{color:var(--red)}.mlr .mut{font-size:14px}@media (max-width:359px){.mlr{font-size:14px}.mlr b{font-size:16px}.mlr .mut{font-size:13px}}
 .ms{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px;color:var(--mut);white-space:nowrap}.ms b{color:var(--ink);font-weight:500}
 #main>.sec:first-child{margin-top:0}
 /* Кольцо: яркая часть ваша, бледная заплачена другим, серая свободна */
@@ -239,8 +240,8 @@ function agendaSheet() {
   open(`План, ${MON[+m.slice(5) - 1].toLowerCase()}`, D3.map((d) => `<div class="${d < S.today ? "gone" : ""}"><div class="dh"><span>${d === S.today ? "Сегодня" : `${dName(d)}, ${WD[new Date(d + "T00:00Z").getUTCDay()]}`}</span><span></span></div><div class="card">${evs(d).map((x) => evRow(d, x)).join("")}</div></div>`).join("") || '<p class="empty">План на этот месяц ещё не составлен.</p>');
 }
 function meCard(w) {
-  const k = pocket(w), per = rowsOf(w).find((x) => isOwn(x.cat)), me = w === S.me, N = S.ten?.now; if (!k) return "";
-  return `<button class="card mec" data-mine="${w}"><span class="f">${k.left < 0 ? "Потратили больше плана на" : "Осталось до конца месяца"}</span><span class="n hero ${k.left < 0 ? "red" : ""}" style="display:block;margin:2px 0 10px;font-size:clamp(30px,10vw,40px);white-space:nowrap">${numH(Math.abs(k.left))} <span>₸</span></span>${bar(k.fact, k.plan, BLUE)}<span class="ms"><span class="pl0">из ${f(k.plan)}</span>${N && !stale() ? `<span>${N.today_left < 0 ? "Сегодня семья: больше на" : "Сегодня на семью"} <b>${f(Math.abs(N.today_left))}</b></span>` : ""}</span></button>`;
+  const k = pocket(w); if (!k) return ""; const over = k.left < 0;
+  return `<button class="mel" data-mine="${w}"><span class="mlr"><span>${over ? "На жизнь больше плана на" : "На жизнь осталось"}</span><span class="n"><b class="${over ? "red" : ""}">${num(Math.abs(Math.round(k.left)))}</b> <span class="mut">${over ? "₸" : `из ${f0(k.plan)}`}</span></span></span>${bar(k.fact, k.plan, BLUE)}</button>`;
 }
 function mineSheet(w) {
   const a = rowsOf(w).filter((x) => w === S.me || !isOwn(x.cat));
